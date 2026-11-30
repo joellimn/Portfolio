@@ -173,11 +173,19 @@ function useInfiniteScroll(programmatic: RefObject<boolean>) {
   const pathname = usePathname();
   const onHome = pathname === "/";
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!onHome) return;
     const root = document.documentElement;
     root.classList.add("has-scroll-thumb");
     document.body.classList.add("has-scroll-thumb");
+    return () => {
+      root.classList.remove("has-scroll-thumb");
+      document.body.classList.remove("has-scroll-thumb");
+    };
+  }, [onHome]);
+
+  useLayoutEffect(() => {
+    if (!onHome) return;
     history.scrollRestoration = "manual";
     let previous = loopHeight();
     if (previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
@@ -201,8 +209,6 @@ function useInfiniteScroll(programmatic: RefObject<boolean>) {
 
     return () => {
       observer.disconnect();
-      root.classList.remove("has-scroll-thumb");
-      document.body.classList.remove("has-scroll-thumb");
     };
   }, [onHome, programmatic]);
 
