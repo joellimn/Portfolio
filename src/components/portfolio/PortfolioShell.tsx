@@ -69,7 +69,9 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
         <WorkPage />
       </div>
       {otherPage ? children : null}
-      {homeCovered ? null : <ScrollThumb target="window" />}
+      {homeCovered || pathname === "/" ? null : (
+        <ScrollThumb target="window" />
+      )}
       <AnimatePresence
         onExitComplete={() => {
           if (!caseId) setSheet(null);

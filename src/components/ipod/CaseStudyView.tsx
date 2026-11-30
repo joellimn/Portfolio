@@ -3,8 +3,8 @@
 import type { RefObject } from "react";
 import Image from "next/image";
 import type { Project } from "@/data/projects";
-import { SoarCaseStudy } from "@/components/case-studies/SoarCaseStudy";
-import { UmgCaseStudy } from "@/components/case-studies/UmgCaseStudy";
+import { V6SoarCaseStudy } from "@/components/case-studies/V6SoarCaseStudy";
+import { V6UmgCaseStudy } from "@/components/case-studies/V6UmgCaseStudy";
 import { WearittCaseStudy } from "@/components/case-studies/WearittCaseStudy";
 import { WttinCaseStudy } from "@/components/case-studies/WttinCaseStudy";
 import { CaseStudyBlocks } from "@/components/ipod/CaseStudyBlocks";
@@ -46,7 +46,7 @@ export function CaseStudyView({
   if (project.id === "soar") {
     return (
       <div ref={scrollRef} className="min-h-screen bg-white">
-        <SoarCaseStudy onReturn={onReturn} />
+        <V6SoarCaseStudy />
       </div>
     );
   }
@@ -54,7 +54,7 @@ export function CaseStudyView({
   if (project.id === "umg") {
     return (
       <div ref={scrollRef} className="min-h-screen bg-white">
-        <UmgCaseStudy onReturn={onReturn} />
+        <V6UmgCaseStudy />
       </div>
     );
   }

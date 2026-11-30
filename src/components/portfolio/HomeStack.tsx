@@ -1,0 +1,395 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { usePathname } from "next/navigation";
+import { PlayWhenVisibleVideo } from "@/components/case-studies/CaseStudyVideo";
+import { NissanCover } from "@/components/portfolio/NissanCover";
+import { RESUME } from "@/data/contact";
+
+const BIO =
+  "Joel Lim is a product designer who simplifies complex operational workflows. He was previously a UX Intern @ Universal Music Group and is Studying Human Behavior and Computer Science @ Vanderbilt University.";
+
+type Project = {
+  id: string;
+  client: string;
+  role: string;
+  description: string;
+  when: string;
+  image?: { src: string; alt: string };
+  /** Loops over `image`, which doubles as its poster. */
+  video?: string;
+};
+
+const PROJECTS: Project[] = [
+  {
+    id: "umg",
+    client: "Universal Music Group",
+    role: "Internship",
+    description: "Redesigned low-code tools with AI",
+    when: "Summer 2026",
+    image: {
+      src: "/assets/work/v6/umg-textured.png",
+      alt: "Hardware Asset Management scan screen on a textured background",
+    },
+    video: "/assets/work/v6/umg-textured.mp4",
+  },
+  {
+    id: "soar",
+    client: "U.S. Army",
+    role: "Class project",
+    description: "Modernized a manual application review.",
+    when: "Spring 2026",
+    image: {
+      src: "/assets/case-studies/v6/soar/soar-hero-thumb-poster.png",
+      alt: "The SOAR application review dashboard",
+    },
+    video: "/assets/case-studies/v6/soar/soar-hero-thumb.mp4",
+  },
+  {
+    id: "nissan",
+    client: "Nissan",
+    role: "Fellowship",
+    description: "Nissan Intelligent Key",
+    when: "Coming soon",
+  },
+];
+
+/** Figma frame: 26px bar, 10px gutters, a 512 : 659 split and 512×361 covers.
+ * `.home-stack` in globals.css sizes the tile so the first cover centres. */
+const BAR_H = 26;
+/** Covers per loop: the pearl, then each project. */
+const LOOP_LENGTH = PROJECTS.length + 1;
+/** Three identical loops; scrolling stays inside the middle one. */
+const COPIES = 3;
+const HOME = 1;
+/** One cover, plus the 4px gap, takes this long to pass. */
+const COVER_SECONDS = 16;
+/** How long a manual scroll holds the autoscroll. */
+const PAUSE_MS = 4000;
+
+function ProjectLines({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-baseline justify-between gap-8">
+        <p>{project.client}</p>
+        <p className="text-right">{project.description}</p>
+      </div>
+      <div className="flex items-baseline justify-between gap-8 opacity-50">
+        <p>{project.role}</p>
+        <p className="text-right">{project.when}</p>
+      </div>
+    </div>
+  );
+}
+
+function Loop({ copy }: { copy: number }) {
+  const home = copy === HOME;
+  return (
+    <div
+      data-loop={copy}
+      aria-hidden={home ? undefined : true}
+      className="flex flex-col gap-[4px]"
+    >
+      <div
+        data-cover
+        data-pearl-slot={home ? "" : undefined}
+        data-reveal={home ? undefined : ""}
+        className="relative grid aspect-[512/361] w-full place-items-center overflow-hidden bg-[#101010]"
+      >
+        <img
+          src="/assets/opening/logo-light.gif"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </div>
+      <p data-reveal className="py-4 md:hidden">
+        {BIO}
+      </p>
+
+      {PROJECTS.map((project) => {
+        const cover = (
+          <div
+            data-cover
+            className="relative aspect-[512/361] w-full overflow-hidden bg-[#ececec]"
+          >
+            {project.video && project.image ? (
+              <PlayWhenVisibleVideo
+                src={project.video}
+                poster={project.image.src}
+                aria-label={project.image.alt}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : project.image ? (
+              <Image
+                src={project.image.src}
+                alt={project.image.alt}
+                fill
+                sizes="(min-width: 768px) 43vw, 100vw"
+                quality={90}
+                className="object-cover"
+              />
+            ) : (
+              <NissanCover />
+            )}
+          </div>
+        );
+        const href = project.id === "umg" ? "/umg" : project.id === "soar" ? "/soar" : null;
+        return (
+        <div key={project.id} data-reveal>
+          {href ? (
+            <Link
+              href={href}
+              aria-label={project.id === "umg" ? "Universal Music Group case study" : "U.S. Army case study"}
+              tabIndex={home ? undefined : -1}
+              className="block"
+            >
+              {cover}
+            </Link>
+          ) : (
+            cover
+          )}
+          <div className="py-4 md:hidden">
+            <ProjectLines project={project} />
+          </div>
+        </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Distance between the starts of two loops, or 0 while the home is hidden. */
+function loopHeight() {
+  const [first, second] = document.querySelectorAll<HTMLElement>("[data-loop]");
+  if (!first || !second) return 0;
+  return second.getBoundingClientRect().top - first.getBoundingClientRect().top;
+}
+
+/** Keeps the page inside the middle loop. Jumping by exactly one loop lands on
+ * identical content, so the wrap can't be seen. */
+function useInfiniteScroll(programmatic: RefObject<boolean>) {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+
+  useLayoutEffect(() => {
+    if (!onHome) return;
+    const root = document.documentElement;
+    root.classList.add("has-scroll-thumb");
+    document.body.classList.add("has-scroll-thumb");
+    history.scrollRestoration = "manual";
+    let previous = loopHeight();
+    if (previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
+
+    // Covers scale with the viewport, so a resize must rescale the scroll
+    // position too or the pearl drifts off its slot.
+    const observer = new ResizeObserver(() => {
+      const height = loopHeight();
+      if (height > 0 && previous > 0 && height !== previous) {
+        programmatic.current = true;
+        window.scrollTo({
+          top: (window.scrollY * height) / previous,
+          behavior: "instant",
+        });
+        programmatic.current = false;
+      }
+      previous = height;
+    });
+    const loop = document.querySelector("[data-loop]");
+    if (loop) observer.observe(loop);
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove("has-scroll-thumb");
+      document.body.classList.remove("has-scroll-thumb");
+    };
+  }, [onHome, programmatic]);
+
+  useEffect(() => {
+    if (!onHome) return;
+    const wrap = () => {
+      const height = loopHeight();
+      if (height <= 0) return;
+      const y = window.scrollY;
+      const next = y < height * 0.5 ? y + height : y > height * 1.5 ? y - height : y;
+      if (next === y) return;
+      programmatic.current = true;
+      window.scrollTo({ top: next, behavior: "instant" });
+      programmatic.current = false;
+    };
+    window.addEventListener("scroll", wrap, { passive: true });
+    return () => window.removeEventListener("scroll", wrap);
+  }, [onHome, programmatic]);
+}
+
+function useAutoScroll(programmatic: RefObject<boolean>) {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+
+  useEffect(() => {
+    if (!onHome) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    let last = performance.now();
+    let pausedUntil = 0;
+    // Fractional position. Reading scrollY each frame drops subpixel steps,
+    // so a slow drift never moves.
+    let y = window.scrollY;
+
+    const tick = (now: number) => {
+      const dt = Math.min(32, now - last);
+      last = now;
+      const tile = document.querySelector<HTMLElement>("[data-cover]");
+      if (now < pausedUntil || document.hidden) {
+        y = window.scrollY;
+      } else if (tile) {
+        y += ((tile.offsetHeight + 4) / COVER_SECONDS) * (dt / 1000);
+        programmatic.current = true;
+        window.scrollTo({ top: y, behavior: "instant" });
+        // The loop wrap jumps by a full loop; follow that instead of scrolling back.
+        if (Math.abs(window.scrollY - y) > 1) y = window.scrollY;
+        programmatic.current = false;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    const pause = () => {
+      pausedUntil = performance.now() + PAUSE_MS;
+      y = window.scrollY;
+    };
+
+    frame = requestAnimationFrame(tick);
+    window.addEventListener("wheel", pause, { passive: true });
+    window.addEventListener("touchstart", pause, { passive: true });
+    window.addEventListener("keydown", pause);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", pause);
+      window.removeEventListener("touchstart", pause);
+      window.removeEventListener("keydown", pause);
+    };
+  }, [onHome, programmatic]);
+}
+
+function useActiveCover() {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const panel = panelRef.current?.getBoundingClientRect();
+      if (!panel || panel.height === 0) return;
+      const center = panel.top + panel.height / 2;
+      let best = 0;
+      let bestDistance = Infinity;
+      document
+        .querySelectorAll<HTMLElement>("[data-cover]")
+        .forEach((cover, index) => {
+          const rect = cover.getBoundingClientRect();
+          const distance = Math.abs(rect.top + rect.height / 2 - center);
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            best = index;
+          }
+        });
+      setActive(best % LOOP_LENGTH);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return { panelRef, active };
+}
+
+export function HomeStack() {
+  const { panelRef, active } = useActiveCover();
+  const programmatic = useRef(false);
+  useInfiniteScroll(programmatic);
+  useAutoScroll(programmatic);
+
+  return (
+    <div className="home-stack min-h-screen bg-[#fafafa] font-montserrat text-[13px] leading-[16px] text-black">
+      <header
+        data-reveal
+        className="sticky top-0 z-10 flex items-center justify-between bg-white pr-[5px] pl-[10px]"
+        style={{ height: BAR_H }}
+      >
+        <Link href="/" className="whitespace-nowrap">
+          JOEL C. LIM
+        </Link>
+        <nav aria-label="Pages" className="flex items-center">
+          <Link href="/" aria-current="page" className="p-[5px]">
+            Work
+          </Link>
+          <a
+            href={RESUME}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="external"
+            className="p-[5px] transition-opacity hover:opacity-50"
+          >
+            Resume
+          </a>
+          <Link
+            href="/about"
+            className="p-[5px] transition-opacity hover:opacity-50"
+          >
+            About
+          </Link>
+        </nav>
+      </header>
+
+      <div
+        className="grid grid-cols-1 gap-[10px] px-[10px] md:grid-cols-[512fr_659fr]"
+        style={{ paddingTop: "var(--stack-pad)" }}
+      >
+        <div className="flex flex-col gap-[4px]">
+          {Array.from({ length: COPIES }, (_, copy) => (
+            <Loop key={copy} copy={copy} />
+          ))}
+        </div>
+
+        <div data-reveal className="hidden md:block">
+          <div
+            ref={panelRef}
+            className="sticky grid items-center"
+            style={{ top: `calc(${BAR_H}px + var(--stack-pad))`, height: "var(--tile-h)" }}
+          >
+            <p
+              aria-hidden={active !== 0}
+              className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out ${
+                active === 0 ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {BIO}
+            </p>
+            {PROJECTS.map((project, index) => (
+              <div
+                key={project.id}
+                aria-hidden={active !== index + 1}
+                className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out ${
+                  active === index + 1 ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <ProjectLines project={project} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -69,6 +69,8 @@
     "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-source: var(--font-source-sans), "Source Sans 3", "Source Sans Pro",
     "Helvetica Neue", sans-serif;
+  --font-montserrat: var(--font-montserrat-family), "Montserrat",
+    "Helvetica Neue", sans-serif;
 }
 
 @utility preserve-3d {
@@ -471,30 +473,6 @@ th {
   display: none;
 }
 
-.portfolio-coverflow .group\/cf,
-.portfolio-coverflow .preserve-3d {
-  cursor: none !important;
-}
-
-.portfolio-cursor-root,
-.portfolio-cursor-root * {
-  cursor: none !important;
-}
-
-.portfolio-cursor-root [data-native-cursor],
-.portfolio-cursor-root [data-native-cursor] * {
-  cursor: auto !important;
-}
-
-.portfolio-cursor-root [data-native-cursor] input {
-  cursor: text !important;
-}
-
-.portfolio-cursor-root [data-native-cursor] button,
-.portfolio-cursor-root [data-native-cursor] a {
-  cursor: pointer !important;
-}
-
 /* Expanding scent ripple. Custom properties are registered so the
    mask can grow and fade instead of snapping between keyframes. */
 @property --opc {
@@ -832,13 +810,22 @@ th {
   place-items: center;
 }
 
-/* Locomotive-style scrollbar (see ScrollThumb). */
-.has-scroll-thumb {
+/* Locomotive-style scrollbar (see ScrollThumb). On the works page this
+   class only hides the native bar; the progress tab is not mounted there. */
+.has-scroll-thumb,
+.has-scroll-thumb body {
   scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.has-scroll-thumb::-webkit-scrollbar {
+.has-scroll-thumb::-webkit-scrollbar,
+.has-scroll-thumb body::-webkit-scrollbar,
+.has-scroll-thumb::-webkit-scrollbar-thumb,
+.has-scroll-thumb body::-webkit-scrollbar-thumb {
   display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
 .scroll-thumb {
@@ -891,24 +878,35 @@ th {
 
 /* Set by the root layout's inline script when the intro already played this
    session, so the server-rendered opening never paints before hydration. */
-[data-opening-seen] [data-opening-overlay],
 [data-opening-seen] [data-opening-flyer] {
   display: none;
 }
 
-[data-opening-seen] [data-opening-root] {
-  height: auto;
-  min-height: 100vh;
-  overflow: visible;
+/* The home's first cover holds the same mark the opening shrinks into. */
+.opening-logo.home-pearl-mark {
+  width: 26.64%;
 }
 
-[data-opening-seen] [data-opening-body],
-[data-opening-seen] [data-opening-root] header,
-[data-opening-seen] [data-opening-root] header nav,
-[data-opening-seen] [data-opening-root] [data-logo-slot] {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
+/* While the opening shrinks, only the pearl tile is on screen; the rest of the
+   home fades in once it lands. OpeningScreen sets the phase. */
+[data-opening-phase] [data-reveal] {
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-opening-phase="flight"] [data-reveal] {
+  opacity: 0;
+  transition: none;
+}
+
+.home-stack {
+  --tile-h: calc((100vw - 20px) * 361 / 512);
+  --stack-pad: max(28px, calc(50svh - var(--tile-h) / 2 - 26px));
+}
+
+@media (min-width: 48rem) {
+  .home-stack {
+    --tile-h: calc((100vw - 30px) * 361 / 1171);
+  }
 }
 
 .opening-logo-glow {

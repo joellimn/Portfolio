@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type VideoHTMLAttributes } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+  type VideoHTMLAttributes,
+} from "react";
 
 function usePlayWhenVisible() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -39,6 +48,104 @@ function usePlayWhenVisible() {
   }, []);
 
   return ref;
+}
+
+const ActiveStepContext = createContext(0);
+
+export function ActiveStepProvider({
+  step,
+  children,
+}: {
+  step: number;
+  children: ReactNode;
+}) {
+  return <ActiveStepContext.Provider value={step}>{children}</ActiveStepContext.Provider>;
+}
+
+/** True while this media's case-study text is the one on screen. */
+function useOwnsStep(nodeRef: RefObject<HTMLElement | null>) {
+  const active = useContext(ActiveStepContext);
+  const [owns, setOwns] = useState(false);
+
+  useEffect(() => {
+    const step = Number(nodeRef.current?.closest<HTMLElement>("[data-step]")?.dataset.step);
+    setOwns(Number.isFinite(step) && step === active);
+  }, [active, nodeRef]);
+
+  return owns;
+}
+
+function resetVideo(video: HTMLVideoElement) {
+  video.pause();
+  if (video.readyState >= 1) video.currentTime = 0;
+}
+
+/** Plays only while the sticky text for this frame is the active one. */
+export function StepVideo({
+  autoPlay: _autoPlay,
+  ...props
+}: VideoHTMLAttributes<HTMLVideoElement>) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const owns = useOwnsStep(ref);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (!owns) {
+      resetVideo(video);
+      return;
+    }
+    let cancelled = false;
+    const start = () => {
+      if (cancelled) return;
+      video.currentTime = 0;
+      void video.play().catch(() => {});
+    };
+    if (video.readyState >= 1) start();
+    else video.addEventListener("loadedmetadata", start, { once: true });
+    return () => {
+      cancelled = true;
+      video.removeEventListener("loadedmetadata", start);
+    };
+  }, [owns]);
+
+  return (
+    <video
+      {...props}
+      ref={ref}
+      muted
+      loop
+      playsInline
+      preload={props.preload ?? "metadata"}
+    />
+  );
+}
+
+/** An animated GIF can't be paused, so it swaps back to a still frame. */
+export function StepGif({
+  src,
+  poster,
+  alt,
+  ratio,
+}: {
+  src: string;
+  poster: string;
+  alt: string;
+  ratio: string;
+}) {
+  const ref = useRef<HTMLImageElement>(null);
+  const owns = useOwnsStep(ref);
+
+  return (
+    <div className="relative w-full overflow-hidden" style={{ aspectRatio: ratio }}>
+      <img
+        ref={ref}
+        src={owns ? src : poster}
+        alt={alt}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
+  );
 }
 
 export function PlayWhenVisibleVideo({

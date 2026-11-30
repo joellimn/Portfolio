@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Source_Sans_3 } from "next/font/google";
+import { Montserrat, Source_Sans_3 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { OPENING_SEEN_ATTR, OPENING_SEEN_KEY } from "@/lib/opening";
 import "./globals.css";
@@ -9,6 +9,13 @@ const sourceSans = Source_Sans_3({
   weight: "300",
   style: ["normal", "italic"],
   variable: "--font-source-sans",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-montserrat-family",
   display: "swap",
 });
 
@@ -39,13 +46,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${sourceSans.variable}`}
+      className={`h-full antialiased ${sourceSans.variable} ${montserrat.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(sessionStorage.getItem("${OPENING_SEEN_KEY}")==="1")document.documentElement.setAttribute("${OPENING_SEEN_ATTR}","")}catch(e){}})()`,
+            __html: `(function(){try{if(location.pathname==="/")history.scrollRestoration="manual";if(sessionStorage.getItem("${OPENING_SEEN_KEY}")==="1")document.documentElement.setAttribute("${OPENING_SEEN_ATTR}","")}catch(e){}})()`,
           }}
         />
         <link
