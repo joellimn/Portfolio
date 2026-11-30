@@ -42,10 +42,10 @@ const PROJECTS: Project[] = [
     description: "Modernized a manual application review.",
     when: "Spring 2026",
     image: {
-      src: "/assets/case-studies/v6/soar/soar-hero-thumb-poster.png",
+      src: "/assets/case-studies/v6/soar/soar-hero-thumb-2-poster.png",
       alt: "The SOAR application review dashboard",
     },
-    video: "/assets/case-studies/v6/soar/soar-hero-thumb.mp4",
+    video: "/assets/case-studies/v6/soar/soar-hero-thumb-2.mp4",
   },
   {
     id: "nissan",
