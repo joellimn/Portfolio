@@ -1074,12 +1074,151 @@ th {
   }
 }
 
+/* Case-study section rail. The row slides under a fixed indent; the fades
+   blur names that run off either edge. */
+.section-rail {
+  --rail-fade: 8px;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rail-fade),
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rail-fade),
+    #000 calc(100% - 18px),
+    transparent 100%
+  );
+}
+
+.section-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.section-rail-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 14px;
+  pointer-events: none;
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
+.section-rail-fade-left {
+  left: 0;
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.section-rail-fade-right {
+  right: 0;
+  width: 20px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent);
+}
+
+/* Case-study and About footer. The flower and ring share one jade field and
+   one cursor light. The ring sits just outside the petals and is clipped
+   with the flower on the bottom edge. */
+.site-footer-mark {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: min(512px, 42.67vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  --lx: 50%;
+  --ly: 42%;
+  --light: 0;
+}
+
+.site-footer-logo,
+.site-footer-ring {
+  position: absolute;
+  inset: 0;
+}
+
+.site-footer-logo {
+  -webkit-mask-image: url("/assets/opening/logo-stroke-mask.png");
+  mask-image: url("/assets/opening/logo-stroke-mask.png");
+  mask-mode: alpha;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 74.9% auto;
+  mask-size: 74.9% auto;
+}
+
+.site-footer-ring {
+  -webkit-mask-image: url("/assets/opening/footer-ring-mask.svg");
+  mask-image: url("/assets/opening/footer-ring-mask.svg");
+  mask-mode: alpha;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.site-footer-pearl,
+.site-footer-holo,
+.site-footer-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.site-footer-pearl {
+  background: url("/assets/opening/pearl.png") center / cover no-repeat;
+}
+
+.site-footer-holo {
+  background: radial-gradient(
+    circle at var(--lx) var(--ly),
+    #d7e4ea 0%,
+    #9bb8c4 16%,
+    #b4a8c4 30%,
+    #7ea8b4 44%,
+    transparent 64%
+  );
+  mix-blend-mode: color;
+  opacity: calc(var(--light) * 0.85);
+  transition: opacity 0.45s ease;
+}
+
+.site-footer-sheen {
+  background: radial-gradient(
+    circle at var(--lx) var(--ly),
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(210, 230, 255, 0.4) 12%,
+    rgba(255, 255, 255, 0.08) 24%,
+    transparent 42%
+  );
+  mix-blend-mode: plus-lighter;
+  opacity: var(--light);
+  transition: opacity 0.45s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .opening-logo-pearl,
   .opening-logo-holo,
   .opening-logo-sheen,
   .opening-logo-glow {
     animation: none;
+  }
+
+  .site-footer-holo,
+  .site-footer-sheen {
+    opacity: 0;
   }
 
   .opening-logo-holo,

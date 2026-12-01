@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { WorkPage } from "@/components/portfolio/WorkPage";
 import { ScrollThumb } from "@/components/portfolio/ScrollThumb";
@@ -21,6 +21,7 @@ function caseStudyIdFromPath(pathname: string) {
 
 export function PortfolioShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const reduced = useReducedMotion();
   const caseId = caseStudyIdFromPath(pathname);
   const firstPaint = useRef(true);
@@ -55,6 +56,27 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
       html.style.overflow = previous;
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      router.push("/");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, router]);
 
   const skipEnter = firstPaint.current && Boolean(caseId);
   const homeCovered = open || Boolean(sheet);

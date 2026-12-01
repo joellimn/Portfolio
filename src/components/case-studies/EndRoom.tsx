@@ -65,6 +65,17 @@ export function EndRoom() {
         height = Math.max(height, current + topAtEnd - target + 12);
       }
 
+      // The column lets go once the last frame's bottom reaches the stuck text.
+      // Tall screens need enough room to scroll that far.
+      const lastFrame = frames.at(-1);
+      const lastCopy = copies.at(-1);
+      if (lastFrame && lastCopy) {
+        const lowest = lastCopy.lastElementChild ?? lastCopy;
+        const textBottom = stickyTop + (lowest.getBoundingClientRect().bottom - anchorTop);
+        const bottomAtEnd = lastFrame.getBoundingClientRect().bottom - origin - room;
+        height = Math.max(height, current + bottomAtEnd - textBottom + 12);
+      }
+
       const next = Math.max(0, Math.ceil(height));
       if (Math.abs(next - current) > 1) end.style.height = next ? `${next}px` : "";
     };

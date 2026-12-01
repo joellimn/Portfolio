@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ActiveStepProvider, StepGif, StepVideo } from "@/components/case-studies/CaseStudyVideo";
 import { EndRoom } from "@/components/case-studies/EndRoom";
+import { NextProject } from "@/components/case-studies/NextProject";
+import { scrollToStudySection, SectionRail } from "@/components/case-studies/SectionRail";
+import { PearlFooter } from "@/components/portfolio/PearlFooter";
 import { RESUME } from "@/data/contact";
 
 const media = (file: string) => `/assets/case-studies/v6/umg/${file}`;
@@ -168,6 +171,10 @@ function useScrollPin(stepCount: number, onProgress: (progress: number) => void)
     };
 
     const onScroll = () => {
+      if (scroller.dataset.sectionJump) {
+        locked = false;
+        return;
+      }
       if (correcting || reduced()) return;
       const line = navLine();
       const top = frame.getBoundingClientRect().top;
@@ -190,6 +197,11 @@ function useScrollPin(stepCount: number, onProgress: (progress: number) => void)
 
       const travel = scroller.scrollTop - anchor;
       if (Math.abs(travel) < 0.5) return;
+      // A section jump is one large scroll, not a wheel tick. Let it through.
+      if (!fromWheel && Math.abs(travel) > 48) {
+        release();
+        return;
+      }
       if (Math.abs(travel) > window.innerHeight * 0.85) {
         release();
         armed = travel > 0;
@@ -868,29 +880,29 @@ function Study() {
 
   return (
     <ActiveStepProvider step={active}>
-    <div ref={rootRef} data-study className={`${ROW} mt-[240px] pt-[30px]`}>
+    <div ref={rootRef} data-study className="mt-[240px] pt-[30px]">
+    <div className={ROW}>
       <div className="sticky top-[56px] z-10 hidden self-start md:block" data-text-anchor>
-        <div className="grid">
-          {LABELS.map((item) => (
-            <p
-              key={item}
-              aria-hidden={item !== label}
-              className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out ${
-                item === label ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              {item}
-            </p>
-          ))}
-        </div>
-        <div className="mt-[30px] grid">
+        <SectionRail
+          labels={LABELS}
+          active={label ?? LABELS[0]}
+          onSelect={(next) => {
+            const root = rootRef.current;
+            if (!root) return;
+            const index = STEPS.findIndex((step) => step.label === next);
+            if (index >= 0) scrollToStudySection(root, index);
+          }}
+        />
+        <div className="relative mt-[30px]">
           {STEPS.map((step, index) => (
             <div
               key={step.label + index}
               data-copy={index}
               aria-hidden={index !== active}
-              className={`col-start-1 row-start-1 flex flex-col gap-[10px] transition-opacity duration-200 ease-out ${
-                index === active ? "opacity-100" : "pointer-events-none opacity-0"
+              className={`flex flex-col gap-[10px] transition-opacity duration-200 ease-out ${
+                index === active
+                  ? "relative opacity-100"
+                  : "pointer-events-none absolute inset-x-0 top-0 opacity-0"
               }`}
             >
               {step.body}
@@ -911,13 +923,22 @@ function Study() {
             </div>
           )),
         )}
-        <Link href="/soar" className="transition-opacity hover:opacity-50">
-          Next Project
-          <br />
-          U.S. Army: Modernized a manual application review.
-        </Link>
+      </div>
+    </div>
+    <div className={ROW}>
+      <div className="hidden md:block" aria-hidden />
+      <div className="flex flex-col gap-[4px]">
+        <NextProject
+          href="/soar"
+          title="U.S. Army: Modernized a manual application review."
+          image={{
+            src: "/assets/case-studies/v6/soar/soar-hero-thumb-2-poster.png",
+            alt: "The SOAR application review dashboard",
+          }}
+        />
         <EndRoom />
       </div>
+    </div>
     </div>
     </ActiveStepProvider>
   );
@@ -925,11 +946,12 @@ function Study() {
 
 export function V6UmgCaseStudy() {
   return (
-    <article className="min-h-full bg-[#fafafa] pb-24 font-montserrat text-[13px] leading-[16px] text-black">
+    <article className="min-h-full bg-[#fafafa] font-montserrat text-[13px] leading-[16px] text-black">
       <Nav />
       <div className="px-[10px]">
         <Study />
       </div>
+      <PearlFooter />
     </article>
   );
 }
