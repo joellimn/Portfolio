@@ -57,21 +57,51 @@ function Nav() {
   );
 }
 
+function LineMarker({ kind }: { kind: "x" | "check" }) {
+  const stroke = kind === "x" ? "#e11d1d" : "#1a9f4b";
+
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 12 12"
+      width="12"
+      height="12"
+      className="mt-[2px] shrink-0"
+      fill="none"
+    >
+      {kind === "x" ? (
+        <path
+          d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
+          stroke={stroke}
+          strokeWidth="1.5"
+          strokeLinecap="square"
+        />
+      ) : (
+        <path
+          d="M2 6.2L4.8 9L10 3"
+          stroke={stroke}
+          strokeWidth="1.5"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+        />
+      )}
+    </svg>
+  );
+}
+
 function Lines({
   items,
   marker = "disc",
 }: {
   items: string[];
-  marker?: "disc" | "x";
+  marker?: "disc" | "x" | "check";
 }) {
-  if (marker === "x") {
+  if (marker === "x" || marker === "check") {
     return (
       <ul className="flex flex-col gap-[10px]">
         {items.map((item) => (
           <li key={item} className="flex gap-[6px]">
-            <span className="shrink-0 text-[#e11d1d]" aria-hidden>
-              ×
-            </span>
+            <LineMarker kind={marker} />
             <span>{item}</span>
           </li>
         ))}
@@ -782,6 +812,7 @@ const STEPS: Step[] = [
             "Standardized spacing, typography, and UI styling for a modern interface.",
             "Slimmed down the top navigation bar to create maximum screen real estate.",
           ]}
+          marker="check"
         />
       </>
     ),
