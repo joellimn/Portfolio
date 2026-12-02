@@ -57,7 +57,28 @@ function Nav() {
   );
 }
 
-function Lines({ items }: { items: string[] }) {
+function Lines({
+  items,
+  marker = "disc",
+}: {
+  items: string[];
+  marker?: "disc" | "x";
+}) {
+  if (marker === "x") {
+    return (
+      <ul className="flex flex-col gap-[10px]">
+        {items.map((item) => (
+          <li key={item} className="flex gap-[6px]">
+            <span className="shrink-0 text-[#e11d1d]" aria-hidden>
+              ×
+            </span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <ul className="flex list-disc flex-col gap-[10px] ps-[19.5px]">
       {items.map((item) => (
@@ -720,6 +741,7 @@ const STEPS: Step[] = [
         <p>User Research</p>
         <p>Interviewing a daily user left me with 3 key pain points.</p>
         <Lines
+          marker="x"
           items={[
             "Hardware lookup was buried behind the scan flow.",
             "Inconsistent spacing and typography created visual clutter.",
@@ -735,8 +757,9 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>Building on Codex</p>
-        <p>Those pain points along with generated documents were inputted to Codex.</p>
+        <p>Those pain points along with generated documents were inputted to Codex, but there were still some issues.</p>
         <Lines
+          marker="x"
           items={[
             "Clicking on Submit is still the only way to go from Scan hardware to Lookup results.",
             "“Lookup Results” offered no clear orientation, missing active button states to confirm the current view.",
