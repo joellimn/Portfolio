@@ -104,7 +104,7 @@ function Loop({ copy }: { copy: number }) {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>
-      <p data-reveal className="py-4 md:hidden">
+      <p data-reveal className="py-4 indent-[20px] md:hidden">
         {BIO}
       </p>
 
@@ -376,7 +376,7 @@ export function HomeStack() {
           >
             <p
               aria-hidden={active !== 0}
-              className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out ${
+              className={`col-start-1 row-start-1 indent-[20px] transition-opacity duration-200 ease-out ${
                 active === 0 ? "opacity-100" : "opacity-0"
               }`}
             >
