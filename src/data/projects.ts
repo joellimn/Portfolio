@@ -465,6 +465,18 @@ export const projects: Project[] = [
       },
     ],
   },
+  {
+    id: "nissan",
+    title: "Nissan",
+    subtitle: "Redesigned Mobile Digital Key",
+    coverSrc: "/assets/case-studies/v6/nissan/overview.png",
+    sections: [
+      {
+        heading: "Overview",
+        body: "At Nissan, I redesigned the mobile digital key interface to cut unlock steps by 33%, alongside building a fully functional front-end prototype in Cursor with 30+ reusable UI components for engineering handoff.",
+      },
+    ],
+  },
 {
     id: "wearitt",
     title: "Wearitt",

@@ -93,7 +93,7 @@ export function CaseStudyToc({
                     key={child.id}
                     href={`#${child.id}`}
                     onClick={(event) => goTo(event, child.id)}
-                    className={`block text-[13px] leading-[22px] transition-colors ${
+                    className={`block text-[14px] leading-[22px] transition-colors ${
                       active === child.id
                         ? "text-black"
                         : "text-black/40 hover:text-black"

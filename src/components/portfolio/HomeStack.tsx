@@ -27,56 +27,56 @@ const PROJECTS: Project[] = [
     id: "umg",
     client: "Universal Music Group",
     role: "Internship",
-    description: "Redesigned low-code tools with AI",
+    description: "Redesigned internal tools with AI",
     when: "Summer 2026",
     image: {
-      src: "/assets/work/v6/umg-textured.png",
-      alt: "Hardware Asset Management scan screen on a textured background",
+      src: "/assets/case-studies/v6/umg/design-refine-cover.png",
+      alt: "Hardware Asset Management scan screen on a blue gradient",
     },
-    video: "/assets/work/v6/umg-textured.mp4",
+    video: "/assets/case-studies/v6/umg/design-refine-cover.mp4",
   },
   {
     id: "soar",
     client: "U.S. Army",
     role: "Class project",
-    description: "Modernized a manual application review.",
+    description: "Modernized a Manual Application Review",
     when: "Spring 2026",
     image: {
-      src: "/assets/case-studies/v6/soar/soar-hero-thumb-2-poster.png",
-      alt: "The SOAR application review dashboard",
+      src: "/assets/case-studies/v6/soar/design-hero.jpg",
+      alt: "The finished SOAR review dashboard",
     },
-    video: "/assets/case-studies/v6/soar/soar-hero-thumb-2.mp4",
+    video: "/assets/case-studies/v6/soar/design-hero.mp4",
   },
   {
     id: "nissan",
     client: "Nissan",
-    role: "Fellowship",
-    description: "Nissan Intelligent Key",
-    when: "Coming soon",
+    role: "Internship",
+    description: "Redesigned Mobile Digital Key",
+    when: "Fall 2026",
   },
 ];
 
-/** Figma frame: 26px bar, 10px gutters, a 512 : 659 split and 512×361 covers.
+/** Figma frame: 30px bar, 10px gutters, a 512 : 659 split and 512×361 covers.
  * `.home-stack` in globals.css sizes the tile so the first cover centres. */
-const BAR_H = 26;
+const BAR_H = 30;
 /** Covers per loop: the pearl, then each project. */
 const LOOP_LENGTH = PROJECTS.length + 1;
 /** Three identical loops; scrolling stays inside the middle one. */
 const COPIES = 3;
 const HOME = 1;
-/** One cover, plus the 4px gap, takes this long to pass. */
+/** One cover, plus the 5px gap, takes this long to pass. */
 const COVER_SECONDS = 16;
 /** How long a manual scroll holds the autoscroll. */
 const PAUSE_MS = 4000;
 
 function ProjectLines({ project }: { project: Project }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-[5px]">
       <div className="flex items-baseline justify-between gap-8">
-        <p>{project.client}</p>
+        <p className="font-medium">{project.client}</p>
         <p className="text-right">{project.description}</p>
       </div>
-      <div className="flex items-baseline justify-between gap-8 opacity-50">
+      <div className="flex items-baseline justify-between gap-8 opacity-60">
         <p>{project.role}</p>
         <p className="text-right">{project.when}</p>
       </div>
@@ -90,7 +90,7 @@ function Loop({ copy }: { copy: number }) {
     <div
       data-loop={copy}
       aria-hidden={home ? undefined : true}
-      className="flex flex-col gap-[4px]"
+      className="flex flex-col gap-[5px]"
     >
       <div
         data-cover
@@ -98,17 +98,27 @@ function Loop({ copy }: { copy: number }) {
         data-reveal={home ? undefined : ""}
         className="relative grid aspect-[512/361] w-full place-items-center overflow-hidden bg-[#101010]"
       >
-        <img
-          src="/assets/opening/logo-light.gif"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+        <picture className="absolute inset-0 block h-full w-full">
+          <source
+            srcSet="/assets/opening/logo-light-still.png"
+            media="(prefers-reduced-motion: reduce)"
+          />
+          <img
+            src="/assets/opening/logo-light.gif"
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        </picture>
       </div>
-      <p data-reveal className="py-4 indent-[20px] md:hidden">
+      <p data-reveal className="py-4 md:hidden">
         {BIO}
       </p>
 
       {PROJECTS.map((project) => {
+        const href =
+          project.id === "umg" || project.id === "soar" || project.id === "nissan"
+            ? `/${project.id}`
+            : null;
         const cover = (
           <div
             data-cover
@@ -135,18 +145,24 @@ function Loop({ copy }: { copy: number }) {
             )}
           </div>
         );
-        const href = project.id === "umg" ? "/umg" : project.id === "soar" ? "/soar" : null;
         return (
         <div key={project.id} data-reveal>
           {href ? (
-            <Link
-              href={href}
-              aria-label={project.id === "umg" ? "Universal Music Group case study" : "U.S. Army case study"}
-              tabIndex={home ? undefined : -1}
-              className="block"
-            >
+            <div className="relative">
+              <Link
+                href={href}
+                aria-label={
+                  project.id === "umg"
+                    ? "Universal Music Group case study"
+                    : project.id === "nissan"
+                      ? "Nissan case study"
+                      : "U.S. Army case study"
+                }
+                tabIndex={home ? undefined : -1}
+                className="absolute inset-0 z-10"
+              />
               {cover}
-            </Link>
+            </div>
           ) : (
             cover
           )}
@@ -251,7 +267,7 @@ function useAutoScroll(programmatic: RefObject<boolean>) {
       if (now < pausedUntil || document.hidden) {
         y = window.scrollY;
       } else if (tile) {
-        y += ((tile.offsetHeight + 4) / COVER_SECONDS) * (dt / 1000);
+        y += ((tile.offsetHeight + 5) / COVER_SECONDS) * (dt / 1000);
         programmatic.current = true;
         window.scrollTo({ top: y, behavior: "instant" });
         // The loop wrap jumps by a full loop; follow that instead of scrolling back.
@@ -327,14 +343,15 @@ export function HomeStack() {
   useAutoScroll(programmatic);
 
   return (
-    <div className="home-stack min-h-screen bg-[#fafafa] font-montserrat text-[13px] leading-[16px] text-black">
+    <div className="home-stack min-h-screen bg-[#fafafa] font-host text-[14px] leading-[17px] font-normal text-black">
       <header
         data-reveal
-        className="sticky top-0 z-10 flex items-center justify-between bg-white pr-[5px] pl-[10px]"
+        aria-hidden
+        className="invisible sticky top-0 z-10 flex items-center justify-between bg-white pr-[5px] pl-[10px] font-medium"
         style={{ height: BAR_H }}
       >
         <Link href="/" className="whitespace-nowrap">
-          JOEL C. LIM
+          Joel Lim
         </Link>
         <nav aria-label="Pages" className="flex items-center">
           <Link href="/" aria-current="page" className="p-[5px]">
@@ -345,13 +362,13 @@ export function HomeStack() {
             target="_blank"
             rel="noreferrer"
             data-cursor="external"
-            className="p-[5px] transition-opacity hover:opacity-50"
+            className="p-[5px] transition-opacity hover:opacity-60"
           >
             Resume
           </a>
           <Link
             href="/about"
-            className="p-[5px] transition-opacity hover:opacity-50"
+            className="p-[5px] transition-opacity hover:opacity-60"
           >
             About
           </Link>
@@ -362,7 +379,7 @@ export function HomeStack() {
         className="grid grid-cols-1 gap-[10px] px-[10px] md:grid-cols-[512fr_659fr]"
         style={{ paddingTop: "var(--stack-pad)" }}
       >
-        <div className="flex flex-col gap-[4px]">
+        <div className="flex flex-col gap-[5px]">
           {Array.from({ length: COPIES }, (_, copy) => (
             <Loop key={copy} copy={copy} />
           ))}
@@ -376,7 +393,7 @@ export function HomeStack() {
           >
             <p
               aria-hidden={active !== 0}
-              className={`col-start-1 row-start-1 indent-[20px] transition-opacity duration-200 ease-out ${
+              className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out motion-reduce:transition-none ${
                 active === 0 ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -386,7 +403,7 @@ export function HomeStack() {
               <div
                 key={project.id}
                 aria-hidden={active !== index + 1}
-                className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out ${
+                className={`col-start-1 row-start-1 transition-opacity duration-200 ease-out motion-reduce:transition-none ${
                   active === index + 1 ? "opacity-100" : "opacity-0"
                 }`}
               >

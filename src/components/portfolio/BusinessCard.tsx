@@ -8,10 +8,11 @@ const ASIDE =
   "Look at that subtle off white coloring... a tasteful thickness of it... omg it even has a watermark.".split(
     " ",
   );
+const FACE_ID = "business-card-face";
 
 const foil = {
   backgroundImage:
-    "linear-gradient(118deg, #6e5a14 0%, #9a8328 36%, #5c4a10 54%, #8a7320 100%)",
+    "linear-gradient(118deg, #6e5a14 0%, #7a6418 36%, #5c4a10 54%, #8a7320 100%)",
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
   color: "transparent",
@@ -139,13 +140,36 @@ export function BusinessCard() {
       rx: reduced ? 0 : (0.5 - ny) * 8,
       ry: reduced ? 0 : (nx - 0.5) * 10,
     };
+    if (reduced) {
+      snap();
+      return;
+    }
     follow();
+  };
+
+  const reducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const snap = () => {
+    const pose = current.current;
+    const goal = target.current;
+    pose.x = goal.x;
+    pose.y = goal.y;
+    pose.light = goal.light;
+    pose.rx = goal.rx;
+    pose.ry = goal.ry;
+    apply();
   };
 
   const rest = () => {
     const card = cardRef.current;
-    if (card && !flip.current) card.style.transition = "transform 480ms ease";
+    const reduced = reducedMotion();
+    if (card && !flip.current) card.style.transition = reduced ? "none" : "transform 480ms ease";
     target.current = { ...REST };
+    if (reduced) {
+      snap();
+      return;
+    }
     follow();
   };
 
@@ -160,9 +184,9 @@ export function BusinessCard() {
     setAsideOn(true);
     const afterFlip = FLIP_MS + 1000;
     if (reduced) {
-      later(() => setShown(ASIDE.length), afterFlip);
-      later(() => setAsideOn(false), afterFlip + 3000);
-      later(() => setAside(false), afterFlip + 3700);
+      setShown(ASIDE.length);
+      later(() => setAsideOn(false), 3000);
+      later(() => setAside(false), 3700);
       return;
     }
     let count = 0;
@@ -183,11 +207,19 @@ export function BusinessCard() {
     if (flip.current) return;
     const card = cardRef.current;
     const to = flippedRef.current ? 0 : 180;
-    flip.current = { from: current.current.yaw, to, start: performance.now() };
     flippedRef.current = to === 180;
     setFlipped(flippedRef.current);
-    if (card) card.style.transition = "none";
-    follow();
+    if (reducedMotion()) {
+      current.current.yaw = to;
+      current.current.rx = 0;
+      current.current.ry = 0;
+      if (card) card.style.transition = "none";
+      apply();
+    } else {
+      flip.current = { from: current.current.yaw, to, start: performance.now() };
+      if (card) card.style.transition = "none";
+      follow();
+    }
     if (flippedRef.current && !spoken.current) {
       spoken.current = true;
       speak();
@@ -209,6 +241,7 @@ export function BusinessCard() {
       tabIndex={0}
       aria-pressed={flipped}
       aria-label={flipped ? "Show the front of the card" : "Show the back of the card"}
+      aria-describedby={FACE_ID}
       onClick={turn}
       onKeyDown={onKey}
       onPointerMove={shine}
@@ -221,7 +254,7 @@ export function BusinessCard() {
         ref={cardRef}
         className="@container relative aspect-[574.385/328.22] w-full shadow-[0_22px_40px_rgba(0,0,0,0.18)] [transform-style:preserve-3d]"
       >
-        <div className="absolute inset-0 [backface-visibility:hidden]" aria-hidden={flipped}>
+        <div className="absolute inset-0 [backface-visibility:hidden]" aria-hidden>
           <div ref={hostRef} />
           <div
             aria-hidden
@@ -235,7 +268,7 @@ export function BusinessCard() {
           />
         </div>
         <div
-          aria-hidden={!flipped}
+          aria-hidden
           className="absolute inset-0 flex flex-col bg-[#fffefb] uppercase [backface-visibility:hidden] [transform:rotateY(180deg)]"
           style={{ fontFamily: "Copperplate, 'Copperplate Gothic Light', Palatino, serif" }}
         >
@@ -272,17 +305,22 @@ export function BusinessCard() {
         </div>
       </div>
     </div>
+      <p id={FACE_ID} className="sr-only" aria-live="polite">
+        {flipped
+          ? "213.705.3572. Vanderbilt University. Joel Lim, Product Designer. joel.c.lim@vanderbilt.edu"
+          : "Glossy flower mark"}
+      </p>
       {aside ? (
         <p
           aria-hidden
-          className={`pointer-events-none absolute top-[calc(100%+36px)] left-1/2 w-[min(92vw,760px)] -translate-x-1/2 text-center font-montserrat text-[13px] leading-[16px] text-[#8a8a8a] transition-opacity duration-700 ease-out ${
+          className={`pointer-events-none absolute top-[calc(100%+36px)] left-1/2 w-[min(92vw,760px)] -translate-x-1/2 text-center font-host text-[14px] leading-[17px] text-[#767676] transition-opacity duration-700 ease-out motion-reduce:transition-none ${
             asideOn ? "opacity-100" : "opacity-0"
           }`}
         >
           {ASIDE.map((word, index) => (
             <span
               key={`${word}-${index}`}
-              className="transition-opacity duration-200 ease-out"
+              className="transition-opacity duration-200 ease-out motion-reduce:transition-none"
               style={{ opacity: index < shown ? 1 : 0 }}
             >
               {word}

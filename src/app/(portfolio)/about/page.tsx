@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const EXPERIENCE = [
-  { org: "Nissan", role: "Design Fellow", dates: "Sep 2026 - Present" },
+  { org: "Nissan", role: "Design Intern", dates: "Sep 2026 - Present" },
   { org: "Figma", role: "Campus Leader", dates: "Aug 2026 - Present" },
   { org: "Universal Music Group", role: "UX Design Intern", dates: "Jun 2026 - Aug 2026" },
   { org: "U.S. Army", role: "Product Designer", dates: "Jan 2026 - May 2026" },
@@ -20,13 +20,13 @@ const EXPERIENCE = [
 
 export default function AboutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white font-montserrat text-[13px] leading-[16px] text-black">
-      <header className="sticky top-0 z-10 flex h-[26px] items-center justify-between bg-white pr-[5px] pl-[10px]">
+    <div className="flex min-h-screen flex-col bg-[#fafafa] font-host text-[14px] leading-[17px] font-normal text-black">
+      <header className="sticky top-0 z-10 flex h-[30px] items-center justify-between bg-[#fafafa] pr-[5px] pl-[10px] text-[14px] leading-[16px] font-medium">
         <Link href="/" className="whitespace-nowrap">
-          JOEL C. LIM
+          Joel Lim
         </Link>
         <nav aria-label="Pages" className="flex items-center">
-          <Link href="/" className="p-[5px] transition-opacity hover:opacity-50">
+          <Link href="/" className="p-[5px] transition-opacity hover:opacity-60">
             Work
           </Link>
           <a
@@ -34,7 +34,7 @@ export default function AboutPage() {
             target="_blank"
             rel="noreferrer"
             data-cursor="external"
-            className="p-[5px] transition-opacity hover:opacity-50"
+            className="p-[5px] transition-opacity hover:opacity-60"
           >
             Resume
           </a>
@@ -44,63 +44,54 @@ export default function AboutPage() {
         </nav>
       </header>
 
-      <main className="flex flex-col gap-[165px] px-[10px] pt-[270px] pb-[165px]">
-        <section className="flex flex-col gap-[10px]">
-          <h1 className="py-[8px] font-normal">Introduction</h1>
-          <p className="py-[8px] indent-[20px]">
-            I am a student at Vanderbilt University from Memphis, Tennessee. Growing up, I was
-            constantly surrounded by design since my father was an interior designer. That early
-            exposure sparked my own passion for creativity and problem-solving through design.
-            Outside of design, you can usually find me keeping up with One Piece, cheering on Real
-            Madrid, or hunting down new additions for my fragrance collection.
-          </p>
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="relative aspect-[584/422] w-full md:w-[min(584px,49.49%)]">
+      <main className="px-[10px]">
+        <section aria-label="Introduction" className="pt-[80px]">
+          <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:gap-x-[10px]">
+            <div className="flex flex-col gap-[10px] md:col-span-3">
+              <p className="text-[20px] leading-[27px] font-medium">Introduction</p>
+              <p>
+                I am a student at Vanderbilt University from Memphis, Tennessee. Growing up, I was
+                constantly surrounded by design since my father was an interior designer. That early
+                exposure sparked my own passion for creativity and problem-solving through design.
+                Outside of design, you can usually find me keeping up with One Piece, cheering on Real
+                Madrid, or hunting down new additions for my fragrance collection.
+              </p>
+            </div>
+            <div className="relative aspect-[584/422] w-full md:col-span-8 md:col-start-5">
               <Image
                 src="/assets/about/introduction-portrait-4x.png"
                 alt="Joel Lim"
                 fill
                 quality={95}
-                sizes="(min-width: 768px) 1168px, 100vw"
+                sizes="(min-width: 768px) 66vw, 100vw"
                 className="object-cover object-bottom"
                 priority
               />
             </div>
-            <figure className="flex w-full flex-col gap-[10px] md:w-[min(286px,24.24%)]">
-              <div className="relative aspect-[286/318] w-full overflow-hidden">
-                <Image
-                  src="/assets/about/buan-sat.png"
-                  alt="A wooden overlook facing the sea in Buan, South Korea"
-                  width={3024}
-                  height={4032}
-                  quality={90}
-                  sizes="286px"
-                  className="absolute top-[-23.74%] left-[-31.43%] h-[173.57%] w-[145.16%] max-w-none"
-                />
-              </div>
-              <figcaption>
-                Buan, South Korea
-                <br />
-                My father’s hometown
-              </figcaption>
-            </figure>
           </div>
         </section>
 
-        <section className="flex flex-col gap-[10px]">
-          <h2 className="py-[8px] font-normal">Work Experience</h2>
-          <ul>
-            {EXPERIENCE.map((job) => (
-              <li key={job.org} className="flex flex-col py-[6px] md:flex-row md:items-center md:py-0">
-                <p className="md:w-[212px] md:shrink-0 md:px-[20px] md:py-[6px]">{job.org}</p>
-                <p className="md:ml-[88px] md:w-[116px] md:shrink-0 md:py-[6px]">{job.role}</p>
-                <p className="md:ml-[37px] md:w-[132px] md:shrink-0 md:py-[6px]">{job.dates}</p>
-              </li>
-            ))}
-          </ul>
+        <section aria-label="Work experience" className="mt-[85px]">
+          <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:gap-x-[10px]">
+            <p className="text-[20px] leading-[27px] font-medium md:col-span-3">
+              Work Experience
+            </p>
+            <ul className="md:col-span-8 md:col-start-5">
+              {EXPERIENCE.map((job) => (
+                <li
+                  key={job.org}
+                  className="grid grid-cols-1 gap-y-[2px] py-[6px] md:grid-cols-8 md:gap-x-[10px] md:py-[6px]"
+                >
+                  <p className="md:col-span-3">{job.org}</p>
+                  <p className="md:col-span-3">{job.role}</p>
+                  <p className="md:col-span-2">{job.dates}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
-        <section className="flex justify-center">
+        <section aria-label="Business card" className="mt-[165px] mb-[165px] flex justify-center">
           <BusinessCard />
         </section>
       </main>

@@ -7,16 +7,265 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { NissanCover } from "@/components/portfolio/NissanCover";
 import { WorkPage } from "@/components/portfolio/WorkPage";
 import { ScrollThumb } from "@/components/portfolio/ScrollThumb";
 import { markOpeningPlayed } from "@/components/portfolio/WorkIntro";
+import { RESUME } from "@/data/contact";
 import { projects } from "@/data/projects";
 import { EASE_OUT, SHEET_DURATION, SHEET_EXIT_DURATION } from "@/lib/motion";
 
 function caseStudyIdFromPath(pathname: string) {
   return projects.find((project) => pathname === `/${project.id}`)?.id;
+}
+
+const NAV_H = 30;
+const NAV_ROW = 27;
+const NAV_DROP_MS = 240;
+const NAV_FADE_MS = 90;
+const NAV_STAGGER_MS = 26;
+const COVER_HOLD_MS = 1000;
+const COVER_FADE_S = 0.5;
+const COVER_LIFT = 0.5;
+const COVER_EASE_IN = [0.64, 0, 0.78, 0] as const;
+const BANNER_SEEN_KEY = "case-banner-seen";
+/** The banner currently on screen. Survives a dev remount so it is not cancelled. */
+let bannerOnScreen: string | null = null;
+
+function seenBanners() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(BANNER_SEEN_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberBanner(id: string) {
+  try {
+    sessionStorage.setItem(BANNER_SEEN_KEY, JSON.stringify([...new Set([...seenBanners(), id])]));
+  } catch {}
+}
+
+/** Opening cover, from the Version 6.11 frame: a 386×225 still and an 80px title. */
+const BANNERS: Record<string, { title: string; src?: string; alt: string }> = {
+  soar: {
+    title: "U.S. ARMY",
+    src: "/assets/case-studies/v6/soar/design-hero.jpg",
+    alt: "The finished SOAR review dashboard",
+  },
+  umg: {
+    title: "UNIVERSAL",
+    src: "/assets/case-studies/v6/umg/design-refine-cover.png",
+    alt: "Hardware Asset Management scan screen on a blue gradient",
+  },
+  nissan: {
+    title: "NISSAN",
+    alt: "Nissan",
+  },
+};
+
+function SiteNav({
+  work,
+  project,
+  section,
+  sections,
+  onSection,
+}: {
+  work: boolean;
+  project?: string;
+  section?: string;
+  sections: string[];
+  onSection: (name: string) => void;
+}) {
+  const reduced = useReducedMotion();
+  const [menu, setMenu] = useState(false);
+  const [shown, setShown] = useState(false);
+  const currentIndex = Math.max(0, sections.indexOf(section ?? ""));
+
+  useEffect(() => {
+    if (!menu) {
+      setShown(false);
+      return;
+    }
+    const id = window.setTimeout(() => setShown(true), reduced ? 0 : NAV_DROP_MS);
+    return () => window.clearTimeout(id);
+  }, [menu, reduced]);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 h-[30px] bg-white font-host text-[14px] leading-[16px] font-medium text-black">
+      <div className="grid h-full grid-cols-12 items-center gap-x-[10px] px-[10px]">
+        <div className="col-span-4">
+          <Link href="/" className="whitespace-nowrap">
+            Joel Lim
+          </Link>
+        </div>
+        {project && section ? (
+          <div
+            className="relative col-span-8 col-start-5 hidden h-[30px] md:block"
+            onMouseEnter={() => setMenu(true)}
+            onMouseLeave={() => {
+              setMenu(false);
+              setShown(false);
+            }}
+          >
+            {sections.length > 0 ? (
+              <div className="absolute top-[1.5px] left-0 z-20 w-max">
+                <div className="invisible grid h-[27px]" aria-hidden>
+                  {sections.map((name) => (
+                    <span
+                      key={name}
+                      className="col-start-1 row-start-1 px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                </div>
+                <div
+                  className={`absolute inset-x-0 top-0 overflow-hidden bg-white shadow-none motion-reduce:transition-none ${
+                    menu ? "" : "pointer-events-none"
+                  }`}
+                  style={{
+                    height: (menu ? sections.length : 1) * NAV_ROW,
+                    transition: reduced ? "none" : `height ${NAV_DROP_MS}ms ease-out`,
+                  }}
+                >
+                  {sections.map((name, index) => {
+                    const current = name === section;
+                    const distance = Math.abs(index - currentIndex);
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-current={current ? "location" : undefined}
+                        aria-hidden={current || shown ? undefined : true}
+                        tabIndex={current || shown ? 0 : -1}
+                        onClick={() => {
+                          onSection(name);
+                          setMenu(false);
+                          setShown(false);
+                        }}
+                        className={`absolute inset-x-0 flex h-[27px] cursor-pointer items-center justify-center px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap hover:text-black ${
+                          current ? "z-10 text-black" : "text-black/50"
+                        } ${current || shown ? "" : "pointer-events-none"}`}
+                        style={{
+                          top: menu ? index * NAV_ROW : 0,
+                          opacity: current || shown ? 1 : 0,
+                          transition: reduced
+                            ? "none"
+                            : current
+                              ? `top ${NAV_DROP_MS}ms ease-out`
+                              : shown
+                                ? `opacity ${NAV_FADE_MS}ms ease-out ${Math.max(0, distance - 1) * NAV_STAGGER_MS}ms`
+                                : "none",
+                        }}
+                      >
+                        {name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <nav
+        aria-label="Pages"
+        className="absolute inset-y-0 right-0 z-10 flex items-center bg-white pr-[5px]"
+      >
+        <Link
+          href="/"
+          aria-current={work ? "page" : undefined}
+          className={`p-[5px] ${work ? "" : "transition-opacity hover:opacity-60"}`}
+        >
+          Work
+        </Link>
+        <a
+          href={RESUME}
+          target="_blank"
+          rel="noreferrer"
+          data-cursor="external"
+          className="p-[5px] transition-opacity hover:opacity-60"
+        >
+          Resume
+        </a>
+        <Link href="/about" className="p-[5px] transition-opacity hover:opacity-60">
+          About
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
+function OpeningCover({
+  id,
+  reduced,
+  onDone,
+}: {
+  id: string;
+  reduced: boolean | null;
+  onDone: () => void;
+}) {
+  const banner = BANNERS[id];
+  const [lift, setLift] = useState(false);
+  const onDoneRef = useRef(onDone);
+  const finished = useRef(false);
+  onDoneRef.current = onDone;
+
+  useEffect(() => {
+    if (!banner) {
+      onDoneRef.current();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (finished.current) return;
+      if (reduced) {
+        finished.current = true;
+        onDoneRef.current();
+        return;
+      }
+      setLift(true);
+    }, COVER_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [banner, id, reduced]);
+
+  if (!banner) return null;
+
+  return (
+    <motion.div
+      aria-hidden
+      className="fixed inset-x-0 bottom-0 z-[45] flex items-center justify-center bg-white"
+      style={{ top: NAV_H }}
+      initial={{ opacity: 0, y: "0%" }}
+      animate={{ opacity: 1, y: lift ? "-100%" : "0%" }}
+      transition={{
+        opacity: { duration: reduced ? 0 : COVER_FADE_S, ease: EASE_OUT },
+        y: { duration: lift && !reduced ? COVER_LIFT : 0, ease: COVER_EASE_IN },
+      }}
+      onAnimationComplete={() => {
+        if (!lift || finished.current) return;
+        finished.current = true;
+        onDoneRef.current();
+      }}
+    >
+      <div className="flex w-[min(386px,calc(100vw-40px))] flex-col items-center gap-[10px]">
+        <div className="relative aspect-[386/225] w-full overflow-hidden">
+          {id === "nissan" || !banner.src ? (
+            <NissanCover />
+          ) : (
+            <img src={banner.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          )}
+        </div>
+        <p className="text-center font-host text-[clamp(36px,6.69vw,80px)] leading-none font-medium text-black">
+          {banner.title}
+        </p>
+      </div>
+    </motion.div>
+  );
 }
 
 export function PortfolioShell({ children }: { children: ReactNode }) {
@@ -25,10 +274,15 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const caseId = caseStudyIdFromPath(pathname);
   const firstPaint = useRef(true);
+  const studyRef = useRef<HTMLDivElement>(null);
   const [sheet, setSheet] = useState<{ id: string; node: ReactNode } | null>(
     () => (caseId ? { id: caseId, node: children } : null),
   );
   const [open, setOpen] = useState(Boolean(caseId));
+  const [coverFor, setCoverFor] = useState<string | null>(null);
+  const [studyShown, setStudyShown] = useState(true);
+  const [section, setSection] = useState("");
+  const [sections, setSections] = useState<string[]>([]);
 
   useEffect(() => {
     firstPaint.current = false;
@@ -42,10 +296,70 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
     if (caseId) {
       setSheet({ id: caseId, node: children });
       setOpen(true);
+      const playing = bannerOnScreen === caseId;
+      // Once per case study for this tab. A direct link or refresh counts the first time.
+      // Reduced motion skips the banner, and does not count as having seen it.
+      if (
+        reduced !== true &&
+        BANNERS[caseId] &&
+        (playing || !seenBanners().includes(caseId))
+      ) {
+        if (!playing) {
+          bannerOnScreen = caseId;
+          rememberBanner(caseId);
+          setStudyShown(false);
+        }
+        setCoverFor(caseId);
+      } else {
+        if (bannerOnScreen === caseId) bannerOnScreen = null;
+        setCoverFor(null);
+        setStudyShown(true);
+      }
     } else {
       setOpen(false);
+      setCoverFor(null);
+      bannerOnScreen = null;
     }
-  }, [caseId, children]);
+  }, [caseId, children, pathname, reduced]);
+
+  useEffect(() => {
+    if (!coverFor) return;
+    const timer = window.setTimeout(() => setStudyShown(true), reduced ? 0 : COVER_FADE_S * 1000);
+    return () => window.clearTimeout(timer);
+  }, [coverFor, reduced]);
+
+  useLayoutEffect(() => {
+    const project = caseId ? BANNERS[caseId]?.title : undefined;
+    const root = studyRef.current?.parentElement;
+    if (!project || coverFor || !(root instanceof HTMLElement)) {
+      setSection("");
+      setSections([]);
+      return;
+    }
+
+    const read = () => {
+      const nodes = [...root.querySelectorAll<HTMLElement>("section[data-nav]")];
+      const names = nodes.map((node) => node.getAttribute("aria-label") ?? "");
+      let name = names[0] ?? "";
+      nodes.forEach((node, index) => {
+        if (node.getBoundingClientRect().top <= NAV_H + 1) name = names[index] ?? name;
+      });
+      setSection((current) => (current === name ? current : name));
+      setSections((current) =>
+        current.length === names.length && current.every((item, index) => item === names[index])
+          ? current
+          : names,
+      );
+    };
+
+    read();
+    root.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      root.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, [caseId, coverFor, sheet?.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +395,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const skipEnter = firstPaint.current && Boolean(caseId);
   const homeCovered = open || Boolean(sheet);
   const otherPage = pathname !== "/" && !caseId;
+  const showNav = pathname === "/" || Boolean(caseId);
 
   return (
     <>
@@ -105,13 +420,18 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label="Case study"
-            className="fixed inset-0 z-40 overflow-y-auto scroll-smooth bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-busy={coverFor === sheet.id || undefined}
+            className={`fixed inset-0 z-40 overflow-y-auto bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+              reduced ? "" : "scroll-smooth"
+            }`}
+            style={{
+              ...(coverFor === sheet.id ? { overflow: "hidden" } : null),
+              ...(coverFor === sheet.id && !studyShown ? { opacity: 0 } : null),
+            }}
             initial={
-              skipEnter
+              skipEnter || coverFor === sheet.id || reduced
                 ? false
-                : reduced
-                  ? { opacity: 0 }
-                  : { transform: "translateY(100%)" }
+                : { transform: "translateY(100%)" }
             }
             animate={
               reduced
@@ -125,19 +445,51 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             }
             exit={
               reduced
-                ? { opacity: 0, transition: { duration: SHEET_EXIT_DURATION } }
+                ? { opacity: 0, transition: { duration: 0 } }
                 : {
                     transform: "translateY(100%)",
                     transition: { duration: SHEET_EXIT_DURATION, ease: EASE_OUT },
                   }
             }
-            transition={{ duration: SHEET_DURATION, ease: EASE_OUT }}
+            transition={{ duration: reduced ? 0 : SHEET_DURATION, ease: EASE_OUT }}
           >
-            {sheet.node}
+            <div ref={studyRef} className="min-h-full">
+              {sheet.node}
+            </div>
             <ScrollThumb />
           </motion.div>
         ) : null}
       </AnimatePresence>
+      {coverFor ? (
+        <OpeningCover
+          id={coverFor}
+          reduced={reduced}
+          onDone={() => {
+            if (bannerOnScreen === coverFor) bannerOnScreen = null;
+            setCoverFor(null);
+          }}
+        />
+      ) : null}
+      {showNav ? (
+        <SiteNav
+          work={pathname === "/"}
+          project={caseId && !coverFor ? BANNERS[caseId]?.title : undefined}
+          section={section}
+          sections={sections}
+          onSection={(name) => {
+            const root = studyRef.current?.parentElement;
+            if (!(root instanceof HTMLElement)) return;
+            const node = [...root.querySelectorAll<HTMLElement>("section[data-nav]")].find(
+              (item) => item.getAttribute("aria-label") === name,
+            );
+            if (!node) return;
+            root.scrollTo({
+              top: root.scrollTop + node.getBoundingClientRect().top - NAV_H,
+              behavior: reduced ? "auto" : "smooth",
+            });
+          }}
+        />
+      ) : null}
     </>
   );
 }

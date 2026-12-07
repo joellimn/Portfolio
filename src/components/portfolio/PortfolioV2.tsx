@@ -33,7 +33,7 @@ const introVariants = {
 
 const EMAIL = "joel.c.lim@vanderbilt.edu";
 const LINKEDIN = "https://www.linkedin.com/in/joelchaelim/";
-const RESUME = "/Joel-Lim-Resume.pdf?v=6";
+const RESUME = "/Joel-Lim-Resume.pdf?v=8";
 
 const COVER_V2: Record<string, string> = {
   soar: "/assets/covers/v2/soar.png",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat, Source_Sans_3 } from "next/font/google";
+import { Host_Grotesk, Montserrat, Source_Sans_3 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { OPENING_SEEN_ATTR, OPENING_SEEN_KEY } from "@/lib/opening";
 import "./globals.css";
@@ -12,9 +12,16 @@ const sourceSans = Source_Sans_3({
   display: "swap",
 });
 
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-host-family",
+  display: "swap",
+});
+
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500"],
   variable: "--font-montserrat-family",
   display: "swap",
 });
@@ -46,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${sourceSans.variable} ${montserrat.variable}`}
+      className={`h-full antialiased ${sourceSans.variable} ${montserrat.variable} ${hostGrotesk.variable}`}
       suppressHydrationWarning
     >
       <head>

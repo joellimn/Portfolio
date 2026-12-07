@@ -71,6 +71,8 @@
     "Helvetica Neue", sans-serif;
   --font-montserrat: var(--font-montserrat-family), "Montserrat",
     "Helvetica Neue", sans-serif;
+  --font-host: var(--font-host-family), "Host Grotesk", "Helvetica Neue",
+    sans-serif;
 }
 
 @utility preserve-3d {
@@ -900,7 +902,7 @@ th {
 
 .home-stack {
   --tile-h: calc((100vw - 20px) * 361 / 512);
-  --stack-pad: max(28px, calc(50svh - var(--tile-h) / 2 - 26px));
+  --stack-pad: max(28px, calc(50svh - var(--tile-h) / 2 - 30px));
 }
 
 @media (min-width: 48rem) {

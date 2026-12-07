@@ -42,7 +42,7 @@ export function PearlFooter() {
 
   return (
     <footer
-      className="site-footer relative h-[347px] overflow-hidden bg-black font-montserrat text-[13px] leading-[16px] text-white"
+      className="site-footer relative h-[347px] overflow-hidden bg-black font-host text-[14px] leading-[16px] text-white"
       onPointerMove={shine}
       onPointerDown={shine}
       onPointerLeave={dim}

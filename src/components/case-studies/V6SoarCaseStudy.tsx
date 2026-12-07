@@ -1,41 +1,29 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ActiveStepProvider, StepVideo } from "@/components/case-studies/CaseStudyVideo";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { PauseButton, PlayWhenVisibleVideo } from "@/components/case-studies/CaseStudyVideo";
 import { EndRoom } from "@/components/case-studies/EndRoom";
 import { NextProject } from "@/components/case-studies/NextProject";
-import { scrollToStudySection, SectionRail } from "@/components/case-studies/SectionRail";
 import { PearlFooter } from "@/components/portfolio/PearlFooter";
 import { RESUME } from "@/data/contact";
 
 const media = (file: string) => `/assets/case-studies/v6/soar/${file}`;
 
-/** Same column ratio and gap as the UMG case study. */
-const ROW =
-  "grid grid-cols-1 items-start gap-y-4 md:grid-cols-[409fr_734fr] md:gap-x-[3.083vw]";
-
-function scrollParent(node: HTMLElement) {
-  let el = node.parentElement;
-  while (el) {
-    if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return el;
-    el = el.parentElement;
-  }
-  return null;
-}
-
 function Nav() {
   return (
     <header
-      className="sticky top-0 z-20 flex items-center justify-between bg-white pr-[5px] pl-[10px]"
+      aria-hidden
+      className="invisible sticky top-0 z-20 flex items-center justify-between bg-white pr-[5px] pl-[10px]"
       style={{ height: 30 }}
     >
       <Link href="/" className="whitespace-nowrap">
-        JOEL C. LIM
+        Joel Lim
       </Link>
       <nav aria-label="Pages" className="flex items-center">
-        <Link href="/" className="p-[5px] transition-opacity hover:opacity-50">
+        <Link href="/" className="p-[5px] transition-opacity hover:opacity-60">
           Work
         </Link>
         <a
@@ -43,11 +31,11 @@ function Nav() {
           target="_blank"
           rel="noreferrer"
           data-cursor="external"
-          className="p-[5px] transition-opacity hover:opacity-50"
+          className="p-[5px] transition-opacity hover:opacity-60"
         >
           Resume
         </a>
-        <Link href="/about" className="p-[5px] transition-opacity hover:opacity-50">
+        <Link href="/about" className="p-[5px] transition-opacity hover:opacity-60">
           About
         </Link>
       </nav>
@@ -55,497 +43,1065 @@ function Nav() {
   );
 }
 
-function Lines({ items }: { items: string[] }) {
+function Meta({ label, value }: { label: string; value: string }) {
   return (
-    <ul className="flex list-disc flex-col gap-[10px] ps-[19.5px]">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
+    <p>
+      <span className="text-black/50">{label}</span>
+      <br />
+      {value}
+    </p>
   );
 }
 
-function MetaPair({ label, value }: { label: string; value: string }) {
+function Overview() {
   return (
-    <div>
-      <p>{label}</p>
-      <p className="opacity-50">{value}</p>
-    </div>
+    <section aria-label="Overview" data-nav="" className="pt-[80px] md:h-[calc(100dvh-30px)]">
+      <div className="grid grid-cols-1 items-start gap-y-[34px] md:h-full md:grid-cols-12 md:gap-x-[10px]">
+        <div className="flex flex-col gap-[34px] md:sticky md:top-[30px] md:col-span-3 md:self-start">
+          <div className="flex flex-col gap-[10px]">
+            <p className="text-[20px] leading-[27px] font-medium">Overview</p>
+            <p>
+              Working with the U.S. Army’s 160th Special Operations Aviation Regiment (SOAR), I
+              designed an application review dashboard that reduced candidate packet review times by
+              60%.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-[10px]">
+            <Meta label="Role" value="Design Lead" />
+            <Meta label="Timeline" value="Jan 2026 - May 2026" />
+            <Meta label="Team" value="Project Manager, UX Researcher" />
+            <Meta label="Tools/Skills" value="User Research, Figma Make, Figma, Miro" />
+          </div>
+        </div>
+        <div className="relative h-[calc(100dvh-30px)] overflow-hidden md:col-span-8 md:col-start-5 md:h-full">
+          <Image
+            src={media("overview-helicopter.png")}
+            alt="A Chinook at sunset with a soldier standing on the fuselage"
+            fill
+            quality={95}
+            priority
+            sizes="(min-width: 768px) 66vw, 100vw"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-black/40" />
+          <Image
+            src={media("overview-crest.png")}
+            alt=""
+            width={1024}
+            height={1024}
+            quality={95}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{ width: "17.03%", height: "auto" }}
+          />
+        </div>
+      </div>
+    </section>
   );
 }
 
-function Still({ src, alt, ratio }: { src: string; alt: string; ratio: string }) {
+function Problem() {
   return (
-    <div className="relative w-full overflow-hidden" style={{ aspectRatio: ratio }}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        quality={95}
-        sizes="(min-width: 768px) 62vw, 100vw"
-        className="object-cover"
-      />
-    </div>
+    <section
+      aria-label="Problem"
+      data-nav=""
+      className="relative mt-[85px] -mx-[10px] text-white"
+      style={{
+        background:
+          "radial-gradient(ellipse 74.039% 131.5% at center, #fffef7 0%, #d4d0c2 30.447%, #b5ae9b 40.737%, #968c75 51.027%, #776a4e 61.317%, #67583a 66.462%, #584727 71.607%)",
+      }}
+    >
+      <div className="relative flex flex-col gap-6 px-[10px] py-10 md:h-[calc(100dvh-30px)] md:gap-0 md:p-0">
+        <div
+          className="relative mx-auto w-full max-w-[760px] overflow-hidden rounded-[8px] border-[6px] border-white/30 shadow-[4px_4px_10px_rgba(255,255,255,0.1)] md:absolute md:top-1/2 md:left-1/2 md:w-[63.333%] md:-translate-x-1/2 md:-translate-y-1/2"
+          style={{ aspectRatio: "760 / 378" }}
+        >
+          <Image
+            src={media("problem-sharepoint.png")}
+            alt="A SharePoint list of candidate assessment packets"
+            width={2068}
+            height={1272}
+            quality={95}
+            sizes="(min-width: 768px) 64vw, 100vw"
+            className="absolute max-w-none"
+            style={{ width: "101.7%", height: "125.81%", left: "-0.57%", top: "-21.94%" }}
+          />
+        </div>
+        <div className="flex flex-col gap-6 md:absolute md:inset-y-0 md:left-0 md:w-[605px] md:justify-between md:p-[10px]">
+          <div className="flex flex-col gap-[10px]">
+            <p className="text-[20px] leading-[27px] font-medium">Problem</p>
+            <p className="text-[20px] leading-[27px]">Slow Candidate Application Reviews</p>
+          </div>
+          <p className="py-[10px] md:max-w-[585px]">
+            Reviewers were manually sifting through 44-page packets inside SharePoint, dragging
+            each review cycle out to 90 days.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
-function Recording({
+/** Grey card from the first research row. Large is exactly twice the small card. */
+const CARD_RATIO = "387 / 297";
+
+type ResearchCrop = {
+  /** Source rectangle, in the file's own pixels. */
+  source: { x: number; y: number; width: number; height: number; fileWidth: number; fileHeight: number };
+};
+
+type ResearchFrame = {
+  gradient: string;
+  /** Media window, centered, as a percentage of the card. */
+  box: { width: string; height: string };
+};
+
+type ResearchItem = {
+  date: string;
+  title: string;
+  alt: string;
+  src: string;
+  poster?: string;
+  crop?: ResearchCrop;
+  frame: ResearchFrame;
+};
+
+const INTERVIEW_CROP: ResearchCrop = {
+  source: { x: 505, y: 308, width: 1360, height: 792, fileWidth: 2126, fileHeight: 1452 },
+};
+
+function cropStyle(crop: ResearchCrop): CSSProperties {
+  const { x, y, width, height, fileWidth, fileHeight } = crop.source;
+  return {
+    position: "absolute",
+    width: `${(fileWidth / width) * 100}%`,
+    height: `${(fileHeight / height) * 100}%`,
+    left: `${(-x / width) * 100}%`,
+    top: `${(-y / height) * 100}%`,
+    maxWidth: "none",
+  };
+}
+
+const RESEARCH: ResearchItem[] = [
+  {
+    date: "Jan 2026",
+    title: "Conducting Interviews with SMEs",
+    alt: "A Teams call with the team reviewing a candidate packet",
+    src: media("research-interviews.mp4"),
+    poster: media("research-interviews.png"),
+    crop: INTERVIEW_CROP,
+    frame: {
+      gradient: "linear-gradient(200.24deg, #ececec 36.662%, #d3cfc6 71.67%, #c2bba6 98.899%)",
+      box: { width: "78.811%", height: "59.933%" },
+    },
+  },
+  {
+    date: "Jan 2026",
+    title: "Studying the Candidate Application (44 pages btw)",
+    alt: "The first page of the 160th SOAR officer application",
+    src: media("research-application.png"),
+    frame: {
+      gradient: "linear-gradient(179.02deg, #ececec 36.88%, #d3cfc6 98.197%, #c2bba6 145.89%)",
+      box: { width: "44.961%", height: "75.758%" },
+    },
+  },
+  {
+    date: "Feb 2026",
+    title: "More Interviews... Analyzing Current Review Systems",
+    alt: "A SharePoint assessment form open during a review call",
+    src: media("research-systems.mp4"),
+    poster: media("research-systems.png"),
+    frame: {
+      gradient: "linear-gradient(200.24deg, #ececec 36.662%, #d3cfc6 71.67%, #c2bba6 98.899%)",
+      box: { width: "78.811%", height: "70.034%" },
+    },
+  },
+  {
+    date: "Mar 2026",
+    title: "Ideating Using a Importance v. Feasibility Chart",
+    alt: "An importance and feasibility chart of rubric ideas, including a paper rubric",
+    src: media("research-rubric.png"),
+    frame: {
+      gradient: "linear-gradient(171.55deg, #ececec 34.728%, #d3cfc6 80.327%, #c2bba6 115.79%)",
+      box: { width: "62.532%", height: "68.687%" },
+    },
+  },
+  {
+    date: "Mar 2026",
+    title: "Fully Mapped out Candidate Application Pipeline",
+    alt: "A sticky-note map of the candidate packet review pipeline",
+    src: media("research-pipeline.jpg"),
+    frame: {
+      gradient: "linear-gradient(179.92deg, #ececec 31.491%, #d3cfc6 85.292%, #c2bba6 127.14%)",
+      box: { width: "79.845%", height: "62.290%" },
+    },
+  },
+];
+
+function ResearchVideo({
   src,
   poster,
   label,
-  ratio,
+  style,
 }: {
   src: string;
   poster: string;
   label: string;
-  ratio: string;
+  style?: CSSProperties;
 }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedMotion();
+  const [hold, setHold] = useState<"auto" | "play" | "pause">("auto");
+  const playing = hold === "play" || (hold === "auto" && reduced === false);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    video.volume = 0;
+    if (playing) void video.play().catch(() => {});
+    else video.pause();
+  }, [playing]);
+
   return (
-    <div className="relative w-full overflow-hidden" style={{ aspectRatio: ratio }}>
-      <StepVideo
+    <>
+      <video
+        ref={ref}
         src={src}
         poster={poster}
+        muted
+        playsInline
+        loop
         aria-label={label}
-        className="absolute inset-0 h-full w-full object-cover"
+        className={style ? "max-w-none" : "absolute inset-0 h-full w-full object-contain"}
+        style={style}
       />
+      <PauseButton
+        paused={!playing}
+        label={label}
+        onToggle={() => setHold(playing ? "pause" : "play")}
+      />
+    </>
+  );
+}
+
+function ResearchStrip() {
+  const [active, setActive] = useState(0);
+
+  return (
+    <div className="@container">
+    <ul
+      className="flex items-end gap-[10px] overflow-x-auto overflow-y-hidden"
+      style={{
+        height: "calc((100cqw - 40px) * 449.721 / 1139.9 + 14px)",
+      }}
+    >
+      {RESEARCH.map((item, index) => {
+        const selected = index === active;
+        return (
+          <li
+            key={item.title}
+            onMouseEnter={() => setActive(index)}
+            className="flex h-full min-h-0 min-w-[72px] flex-col justify-end transition-[flex-grow] duration-600 ease-out motion-reduce:transition-none"
+            style={{ flexGrow: selected ? 586 : 138.475, flexBasis: 0 }}
+          >
+            <div
+              className="relative w-full overflow-hidden"
+              style={{ aspectRatio: CARD_RATIO, backgroundImage: item.frame.gradient }}
+            >
+              <div
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
+                style={item.frame.box}
+              >
+                {item.crop ? (
+                  item.poster && selected ? (
+                    <ResearchVideo
+                      src={item.src}
+                      poster={item.poster}
+                      label={item.title}
+                      style={cropStyle(item.crop)}
+                    />
+                  ) : (
+                    // The crop is a positioned slice of the file, which next/image fill cannot do.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.poster ?? item.src} alt="" style={cropStyle(item.crop)} />
+                  )
+                ) : item.poster && selected ? (
+                  <ResearchVideo src={item.src} poster={item.poster} label={item.title} />
+                ) : (
+                  <Image
+                    src={item.poster ?? item.src}
+                    alt=""
+                    fill
+                    quality={95}
+                    sizes="40vw"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <button
+                type="button"
+                aria-pressed={selected}
+                aria-label={item.title}
+                onClick={() => setActive(index)}
+                onFocus={() => setActive(index)}
+                className={`absolute inset-0 z-10 ${item.poster && selected ? "pointer-events-none" : ""}`}
+              />
+            </div>
+            <p aria-hidden className="mt-px h-[13px] truncate text-[10px] leading-[13px]">
+              {selected ? item.title : item.date}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+    <div
+      className="mt-2 h-px w-full bg-[#d9d7d7]"
+      role="progressbar"
+      aria-valuemin={1}
+      aria-valuemax={RESEARCH.length}
+      aria-valuenow={active + 1}
+      aria-label="Research sequence"
+    >
+      <div
+        className="h-full bg-black transition-[width] duration-500 ease-in-out motion-reduce:transition-none"
+        style={{ width: `${((active + 1) / RESEARCH.length) * 100}%` }}
+      />
+    </div>
     </div>
   );
 }
 
-type Step = {
-  label: string;
-  body: ReactNode;
-  visuals: ReactNode[];
-};
-
-const STEPS: Step[] = [
+const PAIN_POINTS = [
   {
-    label: "Project Info",
-    body: (
-      <div className="flex flex-col gap-8">
-        <p>
-          Working with the U.S. Army’s 160th Special Operations Aviation Regiment (SOAR), I
-          designed an application review dashboard that reduced candidate packet review times by
-          60%.
-        </p>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-          <MetaPair label="Role" value="Design Lead" />
-          <MetaPair label="Team" value="Project Manager, UX Researcher" />
-          <MetaPair label="Timeline" value="Jan 2026 – May 2026" />
-          <MetaPair
-            label="Tools/Skills"
-            value="User Research, Figma Make, Figma, Miro, Google Antigravity"
+    number: "01",
+    title: "Inconsistent Scoring",
+    body: "“Our decisions and what we do... is like extremely schizophrenic and changes and is a lot of like intuition and gut feel.” - Assessment Officer",
+  },
+  {
+    number: "02",
+    title: "Manual Grading Fatigue",
+    body: "Reviewers manually transferred candidate data and scored every requirement across 44-page applications.",
+  },
+  {
+    number: "03",
+    title: "Delayed Handoffs",
+    body: "Completed packets were manually emailed from one voter to the next, creating untracked bottlenecks and stalling review cycles.",
+  },
+];
+
+function Goal({ height }: { height?: number }) {
+  return (
+    <section aria-label="Goal" data-nav="" className="mt-[85px]" style={height ? { minHeight: height } : undefined}>
+      <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:gap-x-[10px]">
+      <div className="flex flex-col gap-[17px] md:col-span-5">
+        <div className="flex flex-col gap-[10px]">
+          <p className="text-[20px] leading-[27px] font-medium">Goal</p>
+          <p>
+            To cut candidate review times, I hypothesized that a centralized dashboard directly
+            addressing these three pain points would accelerate the entire pipeline.
+          </p>
+        </div>
+        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "440 / 428" }}>
+          <Image
+            src={media("goal-podium.png")}
+            alt="A soldier in a maroon beret speaking at a podium, with a helicopter and troops behind him"
+            width={1999}
+            height={1328}
+            quality={95}
+            sizes="(min-width: 768px) 60vw, 150vw"
+            className="absolute max-w-none"
+            style={{ width: "146.38%", height: "99.97%", left: "-46.15%", top: "-0.01%" }}
           />
         </div>
       </div>
-    ),
-    visuals: [
-      <Recording
-        key="hero"
-        src={media("soar-hero-cover.mp4")}
-        poster={media("soar-hero-cover-poster.png")}
-        label="The SOAR application review dashboard"
-        ratio="734 / 459"
-      />,
-    ],
-  },
-  {
-    label: "Problem",
-    body: (
-      <>
-        <p>
-          The U.S. Army&apos;s 160th Special Operations Aviation Regiment approached my Enterprise
-          Design Thinking class at Vanderbilt to solve their candidate bottleneck challenge.
-        </p>
-        <p>
-          A manual, 90-day review cycle across 44-page candidate packets in SharePoint created
-          severe bottlenecks and subjective evaluations.
-        </p>
-      </>
-    ),
-    visuals: [
-      <Still
-        key="problem"
-        src={media("problem.png")}
-        alt="A SharePoint folder of 44-page candidate packets"
-        ratio="734 / 413"
-      />,
-    ],
-  },
-  {
-    label: "Process",
-    body: (
-      <>
-        <p>
-          I followed IBM’s “Design Loop” framework, conducting 8 rounds of user interviews and
-          eventually forming a SME as-is diagram.
-        </p>
-        <p>
-          Our findings revealed critical gaps in review consistency and efficiency. To solve this,
-          I ideated solutions across two fronts: a standardized paper rubric and a centralized
-          digital dashboard.
-        </p>
-      </>
-    ),
-    visuals: [
-      <Still
-        key="interviews"
-        src={media("process.png")}
-        alt="Notes from the SOAR user interviews"
-        ratio="734 / 416"
-      />,
-      <Still
-        key="sme"
-        src={media("sme.png")}
-        alt="The SME as-is scenario map"
-        ratio="734 / 439"
-      />,
-    ],
-  },
-  {
-    label: "Process",
-    body: (
-      <>
-        <p className="flex items-center gap-[3px]">
-          Prototyping on Figma Make
-          <Image src={media("make-icon.png")} alt="" width={12} height={13} />
-        </p>
-        <p>I took our ideas straight into Figma Make to design an interactive prototype.</p>
-        <p>Why?</p>
-        <Lines
-          items={["Time Constraints", "Realistic Synthetic Data", "Interactive User Feedback"]}
+      <div className="flex items-start gap-2 md:sticky md:top-[30px] md:col-span-4 md:col-start-8 md:self-start">
+        <p className="shrink-0 font-medium">Pain Points</p>
+        <ol className="flex min-w-0 flex-1 flex-col gap-[10px]">
+          {PAIN_POINTS.map((point) => (
+            <li key={point.number} className="group flex items-start gap-[10px]">
+              <span className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                {point.number}
+              </span>
+              <div className="flex min-w-0 flex-col gap-[5px]">
+                <p className="font-medium">{point.title}</p>
+                <p className="text-black/50">{point.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      </div>
+    </section>
+  );
+}
+
+function Design() {
+  return (
+    <section aria-label="Design" data-nav="" className="mt-[85px]">
+      <div
+        className="relative -mx-[10px] h-[min(calc(100vw*1460/2048),calc(100dvh-30px))] overflow-hidden"
+      >
+        <PlayWhenVisibleVideo
+          src={media("design-hero.mp4")}
+          poster={media("design-hero.jpg")}
+          aria-label="The finished SOAR review dashboard"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        <p>While functional, the prototype lacked craft and intentionality.</p>
-      </>
-    ),
-    visuals: [
-      <Still
-        key="make"
-        src={media("make.png")}
-        alt="The first Figma Make prototype of the review dashboard"
-        ratio="2936 / 2229"
-      />,
-    ],
-  },
-  {
-    label: "Iterations",
-    body: (
-      <p>
-        I refined the interface by restructuring the information architecture around side-tab
-        navigation and building a custom design system inspired by the U.S. Army’s signature
-        yellow accents.
-      </p>
-    ),
-    visuals: [
-      <Still
-        key="inbox"
-        src={media("inbox.png")}
-        alt="The yellow side-tab version of the review inbox"
-        ratio="2936 / 2084"
-      />,
-    ],
-  },
-  {
-    label: "Iterations",
-    body: (
-      <p>
-        Later, I polished the interface for a more modern feel by dialing back the yellow into a
-        restrained accent color and adding a visual-first overview page. While largely aesthetic,
-        these refinements improved scannability and helped reviewers parse key applicant metrics
-        at a glance.
-      </p>
-    ),
-    visuals: [
-      <Recording
-        key="overview"
-        src={media("soar-hero.mp4")}
-        poster={media("soar-hero-poster.png")}
-        label="The refined overview page of the review dashboard"
-        ratio="1600 / 1000"
-      />,
-    ],
-  },
-  {
-    label: "Design",
-    body: (
-      <>
-        <p>Standardizing the Scoring</p>
-        <p>
-          “Our decisions and what we do... is like extremely schizophrenic and changes and is a
-          lot of like intuition and gut feel.” — Assessment Officer
+        <p className="pointer-events-none absolute inset-x-0 top-0 p-[10px] text-[20px] leading-[27px] font-medium text-black/55">
+          Design
         </p>
-        <p>
-          A rubric that started as a static document was integrated directly into the dashboard,
-          creating an interactive experience that converts subjective reviews into standardized 1–5
-          benchmarked scores across core performance categories.
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 px-[10px] py-[20px] text-white">
+          Final Product
         </p>
-      </>
-    ),
-    visuals: [
-      <Still
-        key="paper"
-        src={media("paper.png")}
-        alt="The paper scoring rubric"
-        ratio="734 / 516"
-      />,
-      <Recording
-        key="rubric"
-        src={media("soar-rubric.mp4")}
-        poster={media("soar-rubric-poster.png")}
-        label="Scoring a candidate against the rubric inside the dashboard"
-        ratio="1600 / 1000"
-      />,
+      </div>
+    </section>
+  );
+}
+
+const DECISION_GROUPS = [
+  {
+    label: "Key Design Decisions",
+    items: [
+      {
+        title: "Standardized Scoring",
+        body: "Using candidate review data, I developed an evaluation rubric and embedded it directly into the dashboard for standardized 1–5 scoring.",
+        assets: ["Digital Rubric", "Paper Rubric"],
+      },
+      {
+        title: "AI Automated Scoring",
+        body: "I designed AI automation features to accelerate candidate review times.",
+        assets: ["Auto-Graded Scores", "Auto Flags", "Split Screen View"],
+      },
+      {
+        title: "Seamless Handoff",
+        body: "To eliminate voter handoff delays uncovered in our journey map diagram, I designed a real-time activity view tracking every review.",
+        assets: ["Seamless Handoff"],
+      },
     ],
   },
   {
-    label: "Design",
-    body: (
-      <>
-        <p>Designing for Non Technical Users</p>
-        <p>My users were military. I adapted my designs to account for that.</p>
-        <Lines
-          items={[
-            "Hover Tooltips over Icon Guidance",
-            "Onboarding to Guide Users Through Their Next Steps",
-          ]}
-        />
-      </>
-    ),
-    visuals: [
-      <Recording
-        key="guidance"
-        src={media("soar-guidance.mp4")}
-        poster={media("soar-guidance-poster.png")}
-        label="Tooltips and onboarding for non-technical reviewers"
-        ratio="1600 / 1000"
-      />,
-    ],
-  },
-  {
-    label: "Design",
-    body: (
-      <>
-        <p>Designing to Cut Review Time</p>
-        <Lines
-          items={["Split Screen View", "Auto Disqualification Flags", "Auto-Graded Scores"]}
-        />
-      </>
-    ),
-    visuals: [
-      <Recording
-        key="time"
-        src={media("soar-time.mp4")}
-        poster={media("soar-time-poster.png")}
-        label="Split screen review with disqualification flags and auto-graded scores"
-        ratio="1600 / 1000"
-      />,
-    ],
-  },
-  {
-    label: "Design",
-    body: (
-      <>
-        <p>Designing for a Seamless Handoff</p>
-        <p>
-          Our SME diagram revealed that significant time was lost during handoffs between voters.
-          To mitigate this, I designed a live activity view that tracks who reviewed what and when
-          in real time, preventing packet delays.
-        </p>
-      </>
-    ),
-    visuals: [
-      <Recording
-        key="activity"
-        src={media("soar-activity.mp4")}
-        poster={media("soar-activity-poster.png")}
-        label="The live activity view of who reviewed a packet and when"
-        ratio="1600 / 1000"
-      />,
-    ],
-  },
-  {
-    label: "Impact",
-    body: (
-      <Lines
-        items={[
-          "Reduced individual review times from 30 to 12 minutes (60% reduction).",
-          "Swapped “gut-feel” reviews for objective benchmarks across 4 core evaluation areas.",
-          "Condensed 44-page packets into a single view, ending manual data entry and email threads.",
-        ]}
-      />
-    ),
-    visuals: [
-      <Still
-        key="impact"
-        src={media("impact.png")}
-        alt="The Enterprise Design Thinking team at Fort Campbell"
-        ratio="734 / 546"
-      />,
-    ],
-  },
-  {
-    label: "Takeaways",
-    body: (
-      <Lines
-        items={[
-          "Through 8 rounds of interviewing real operators, I learned to ground design decisions in actual user pain points, not assumptions.",
-          "By using Figma Make, I learned that AI is great for spinning up functional prototypes in days, but hands-on design craft is what makes the product actually intuitive.",
-          "I learned to build for non-technical users by relying on familiar, frictionless interactions.",
-        ]}
-      />
-    ),
-    visuals: [
-      <Still
-        key="takeaways"
-        src={media("takeaways.png")}
-        alt="Joel Lim seated in a helicopter cockpit at Fort Campbell"
-        ratio="734 / 467"
-      />,
+    label: "Other User Focused Designs",
+    items: [
+      {
+        title: "Non-Technical Users",
+        body: "My users were military. I adapted my designs to account for that.",
+        assets: ["Visual Onboarding", "Hover Tooltips"],
+      },
+      {
+        title: "Accessibility",
+        body: "I ensured that all elements of the dashboard were accessible and WCAG friendly.",
+        assets: ["Accessibility"],
+      },
     ],
   },
 ];
 
-const LABELS = [...new Set(STEPS.map((step) => step.label))];
+const DECISIONS = DECISION_GROUPS.flatMap((group) => group.items);
 
-function useActiveStep(rootRef: RefObject<HTMLElement | null>) {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const scroller = scrollParent(root);
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const anchor = root.querySelector<HTMLElement>("[data-text-anchor]");
-      const visuals = [...root.querySelectorAll<HTMLElement>("[data-step]")];
-      const copies = [...root.querySelectorAll<HTMLElement>("[data-copy]")];
-      if (!anchor || visuals.length === 0 || copies.length === 0) return;
-
-      const textBottom = (index: number) => {
-        const copy = copies[index];
-        const lowest = copy?.lastElementChild ?? copy;
-        return lowest?.getBoundingClientRect().bottom ?? 0;
-      };
-      const nextImageTop = (index: number) => {
-        const frames = visuals.filter((visual) => Number(visual.dataset.step) === index + 1);
-        if (frames.length === 0) return Infinity;
-        return Math.min(...frames.map((visual) => visual.getBoundingClientRect().top));
-      };
-
-      let step = 0;
-      const last = copies.length - 1;
-      while (step < last && nextImageTop(step) <= textBottom(step)) step += 1;
-      const hold = root.querySelector<HTMLElement>("[data-hold-step]");
-      const held = Number(hold?.dataset.holdStep);
-      const line = root.closest("article")?.querySelector("header")?.getBoundingClientRect().bottom ?? 30;
-      if (hold && !Number.isNaN(held) && hold.getBoundingClientRect().top <= line + 8) {
-        step = Math.max(step, held);
-      }
-      setActive(step);
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    const target = scroller ?? window;
-    target.addEventListener("scroll", schedule, { passive: true });
-    root.addEventListener("pin-step", schedule);
-    window.addEventListener("resize", schedule);
-    return () => {
-      target.removeEventListener("scroll", schedule);
-      root.removeEventListener("pin-step", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [rootRef]);
-
-  return active;
+function GreyBox({ name, ratio, className = "" }: { name: string; ratio: string; className?: string }) {
+  return (
+    <div
+      className={`flex w-full items-center justify-center bg-[#e7e9eb] p-2 text-center ${className}`}
+      style={{ aspectRatio: ratio }}
+    >
+      <span>{name}</span>
+    </div>
+  );
 }
 
-function Study() {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const active = useActiveStep(rootRef);
-  const label = STEPS[active]?.label;
+function PaperRubricFrame({ alt = "" }: { alt?: string }) {
+  return (
+    <div
+      className="relative h-full w-full overflow-hidden"
+      style={{
+        backgroundImage:
+          "linear-gradient(180.114deg, rgb(248, 226, 194) 0.159%, rgb(35, 16, 7) 99.841%)",
+      }}
+    >
+      <div
+        className="absolute overflow-hidden"
+        style={{ left: "32.357%", top: "13.146%", width: "35.285%", height: "73.474%" }}
+      >
+        <Image
+          src={media("paper-rubric.png")}
+          alt={alt}
+          width={1038}
+          height={1354}
+          quality={95}
+          className="absolute max-w-none"
+          style={{ width: "100.78%", height: "101.35%", left: "-0.78%", top: "-0.6%" }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Decisions() {
+  const [active, setActive] = useState(0);
+  const [asset, setAsset] = useState(0);
+  const decision = DECISIONS[active];
+  const assetIndex = Math.min(asset, decision.assets.length - 1);
+  const several = decision.assets.length > 1;
+
+  const chooseDecision = (index: number) => {
+    setActive(index);
+    setAsset(0);
+  };
+
+  const chosen = decision.assets[assetIndex];
 
   return (
-    <ActiveStepProvider step={active}>
-    <div ref={rootRef} data-study className="mt-[240px] pt-[30px]">
-    <div className={ROW}>
-      <div className="sticky top-[60px] z-10 hidden self-start md:block" data-text-anchor>
-        <SectionRail
-          labels={LABELS}
-          active={label ?? LABELS[0]}
-          onSelect={(next) => {
-            const root = rootRef.current;
-            if (!root) return;
-            const index = STEPS.findIndex((step) => step.label === next);
-            if (index >= 0) scrollToStudySection(root, index);
-          }}
-        />
-        <div className="relative mt-[30px]">
-          {STEPS.map((step, index) => (
-            <div
-              key={step.label + index}
-              data-copy={index}
-              aria-hidden={index !== active}
-              className={`flex flex-col gap-[10px] transition-opacity duration-200 ease-out ${
-                index === active
-                  ? "relative opacity-100"
-                  : "pointer-events-none absolute inset-x-0 top-0 opacity-0"
-              }`}
-            >
-              {step.body}
+    <section aria-label="Key Design Decisions" className="mt-[85px]">
+      <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:gap-x-[10px]">
+        <div className="flex flex-col gap-[34px] md:col-span-3">
+          {DECISION_GROUPS.map((group) => (
+            <div key={group.label} className="flex flex-col gap-[5px]">
+              <p className="font-medium">{group.label}</p>
+              <div className="flex flex-col">
+                {group.items.map((item) => {
+                  const index = DECISIONS.findIndex((entry) => entry.title === item.title);
+                  const selected = index === active;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      aria-pressed={selected}
+                      onMouseEnter={() => chooseDecision(index)}
+                      onFocus={() => chooseDecision(index)}
+                      onClick={() => chooseDecision(index)}
+                      className={`w-fit text-left text-[20px] leading-[27px] font-medium ${selected ? "text-black" : "text-black/50"}`}
+                    >
+                      {item.title}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </div>
-      </div>
 
-      <div className="flex flex-col gap-[4px]">
-        {STEPS.map((step, index) =>
-          step.visuals.map((visual, visualIndex) => (
-            <div key={`${step.label}-${visualIndex}`} data-step={index}>
-              <div className="mb-4 flex flex-col gap-[10px] md:hidden">
-                {visualIndex === 0 ? (
-                  <>
-                    <p>{step.label}</p>
-                    <div className="mt-[30px] flex flex-col gap-[10px]">{step.body}</div>
-                  </>
-                ) : null}
+        <div className="grid grid-cols-1 gap-[10px] md:col-span-8 md:col-start-5 md:grid-cols-8">
+          <div className={`flex flex-col gap-[5px] md:col-span-1 ${several ? "" : "hidden md:block"}`}>
+            {several
+              ? decision.assets.map((name, index) =>
+                  index === assetIndex ? null : (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-label={name}
+                      onClick={() => setAsset(index)}
+                      className="cursor-pointer transition-opacity hover:opacity-60"
+                    >
+                      {name === "Paper Rubric" ? (
+                        <div className="w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <PaperRubricFrame />
+                        </div>
+                      ) : name === "Digital Rubric" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("digital-rubric.jpg")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : name === "Visual Onboarding" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("onboarding.jpg")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : name === "Hover Tooltips" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("tooltips.png")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : name === "Auto Flags" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("auto-disqualify.png")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : name === "Auto-Graded Scores" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("auto-grading.png")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : name === "Split Screen View" ? (
+                        <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                          <Image
+                            src={media("split-screen.jpg")}
+                            alt=""
+                            fill
+                            quality={95}
+                            sizes="120px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <GreyBox name={name} ratio="89 / 71" className="text-[10px] leading-[12px]" />
+                      )}
+                    </button>
+                  ),
+                )
+              : null}
+          </div>
+          <div className="flex flex-col gap-[17px] md:col-span-7">
+            {chosen === "Digital Rubric" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <PlayWhenVisibleVideo
+                  src={media("digital-rubric.mp4")}
+                  poster={media("digital-rubric.jpg")}
+                  aria-label="The digital evaluation rubric inside the SOAR dashboard"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
               </div>
-              {visual}
+            ) : chosen === "Paper Rubric" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <PaperRubricFrame alt="The paper evaluation rubric for 160th SOAR candidate packets" />
+              </div>
+            ) : chosen === "Seamless Handoff" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <PlayWhenVisibleVideo
+                  src={media("handoff.mp4")}
+                  poster={media("handoff.jpg")}
+                  aria-label="The SOAR activity view tracking a review handoff"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            ) : chosen === "Visual Onboarding" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <PlayWhenVisibleVideo
+                  src={media("onboarding.mp4")}
+                  poster={media("onboarding.jpg")}
+                  aria-label="The Getting Started onboarding checklist inside the SOAR dashboard"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            ) : chosen === "Hover Tooltips" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <Image
+                  src={media("tooltips.png")}
+                  alt="A Notifications tooltip beside a bell icon in the SOAR dashboard"
+                  fill
+                  quality={95}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : chosen === "Auto Flags" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <Image
+                  src={media("auto-disqualify.png")}
+                  alt="Disqualification flags for drug use history, alcohol treatment, and an arrest record"
+                  fill
+                  quality={95}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : chosen === "Auto-Graded Scores" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <Image
+                  src={media("auto-grading.png")}
+                  alt="An auto-graded ACFT score of 4"
+                  fill
+                  quality={95}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : chosen === "Split Screen View" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <PlayWhenVisibleVideo
+                  src={media("split-screen.mp4")}
+                  poster={media("split-screen.jpg")}
+                  aria-label="The split screen packet review inside the SOAR dashboard"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </div>
+            ) : chosen === "Accessibility" ? (
+              <div className="relative w-full overflow-hidden" style={{ aspectRatio: "16 / 10" }}>
+                <Image
+                  src={media("accessibility.png")}
+                  alt="A contrast palette showing ratios from 5.0:1 to 18.2:1"
+                  fill
+                  quality={95}
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <GreyBox name={chosen} ratio="16 / 10" />
+            )}
+            <div className="grid max-w-[389px]">
+              {DECISIONS.map((entry) => {
+                const selectedDecision = entry === decision;
+                return (
+                  <div
+                    key={entry.title}
+                    aria-hidden={selectedDecision ? undefined : true}
+                    className={`col-start-1 row-start-1 flex flex-col gap-[5px] ${selectedDecision ? "visible" : "invisible pointer-events-none"}`}
+                  >
+                    <div className="flex flex-wrap gap-x-[10px]">
+                      {entry.assets.map((name, index) =>
+                        entry.assets.length > 1 ? (
+                          <button
+                            key={name}
+                            type="button"
+                            aria-pressed={selectedDecision && name === chosen}
+                            onClick={() => setAsset(index)}
+                            className={`font-medium ${selectedDecision && name === chosen ? "text-black" : "text-black/50"}`}
+                          >
+                            {name}
+                          </button>
+                        ) : (
+                          <p key={name} className="font-medium">
+                            {name}
+                          </p>
+                        ),
+                      )}
+                    </div>
+                    <p>{entry.body}</p>
+                  </div>
+                );
+              })}
             </div>
-          )),
-        )}
+          </div>
+        </div>
       </div>
-    </div>
-    <div className={ROW}>
-      <div className="hidden md:block" aria-hidden />
-      <div className="flex flex-col gap-[4px]">
+    </section>
+  );
+}
+
+function Research({ sectionRef }: { sectionRef: RefObject<HTMLElement | null> }) {
+  return (
+    <section ref={sectionRef} aria-label="Research" data-nav="" className="mt-[85px]">
+      <div className="flex flex-col gap-[34px]">
+      <div className="flex flex-col gap-[10px]">
+        <p className="text-[20px] leading-[27px] font-medium">Research</p>
+        <p className="md:max-w-[calc((100%-110px)/2+50px)]">
+          Eight rounds of user interviews revealed three core pain points: inconsistent scoring,
+          manual grading fatigue, and delayed handoffs.
+        </p>
+      </div>
+      <ResearchStrip />
+      </div>
+    </section>
+  );
+}
+
+const IMPACT_CREDITS = [
+  ["01", "Reduced individual review times from 30 to 12 minutes (60% reduction)."],
+  ["02", "Swapped “gut-feel” reviews for objective benchmarks across 4 core evaluation areas."],
+  ["03", "Condensed 44-page packets into a single view, ending manual data entry and email threads."],
+] as const;
+
+function Impact() {
+  return (
+    <section
+      aria-label="Impact"
+      data-nav=""
+      className="relative mt-[85px] -mx-[10px] h-[calc(100dvh-30px)] overflow-clip text-white"
+    >
+      <div className="absolute inset-0">
+        <Image
+          src={media("impact-night.png")}
+          alt="A Chinook on a night ramp with its cargo ramp open"
+          fill
+          quality={95}
+          sizes="100vw"
+          className="object-cover object-bottom"
+        />
+      </div>
+      <div className="relative z-10 flex h-full flex-col">
+        <p className="px-[10px] pt-[20px] text-[20px] leading-[27px] font-medium">Impact</p>
+        <div className="flex min-h-0 flex-1 flex-col pt-[5px]">
+          <div className="sticky bottom-0 mt-auto flex gap-[10px] px-[10px] pb-[20px]">
+            {IMPACT_CREDITS.map(([number, line]) => (
+              <p key={number} className="min-w-0 flex-1">
+                {number}
+                <br />
+                {line}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const TAKEAWAYS = [
+  [
+    "01",
+    "Through 8 rounds of interviewing real operators, I learned to ground design decisions in actual user pain points, not assumptions.",
+  ],
+  [
+    "02",
+    "By using Figma Make, I learned that AI is great for spinning up functional prototypes in days, but hands-on design craft is what makes the product actually intuitive.",
+  ],
+  [
+    "03",
+    "I learned to build for non-technical users by relying on familiar, frictionless interactions.",
+  ],
+] as const;
+
+function Takeaways() {
+  return (
+    <section aria-label="Takeaways" data-nav="" className="mt-[85px] md:h-[calc(100dvh-30px)]">
+      <div className="grid grid-cols-1 items-start gap-y-[34px] md:h-full md:grid-cols-12 md:gap-x-[10px]">
+        <div className="flex flex-col gap-[10px] md:sticky md:top-[30px] md:col-span-3 md:self-start">
+          <p className="text-[20px] leading-[27px] font-medium">Takeaways</p>
+          <div className="flex flex-col">
+            {TAKEAWAYS.map(([number, line]) => (
+              <p key={number} className="flex items-start gap-[10px]">
+                <span className="shrink-0">{number}</span>
+                <span>{line}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+        <div className="relative h-[calc(100dvh-30px)] overflow-hidden md:col-span-8 md:col-start-5 md:h-full">
+          <Image
+            src={media("takeaways-team.jpg")}
+            alt="The Enterprise Design Thinking team holding a 160th SOAR flag in front of a Chinook at Fort Campbell"
+            fill
+            quality={95}
+            sizes="(min-width: 768px) 66vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const ITERATIONS = [
+  {
+    number: "01",
+    src: media("iterations-frame-1.png"),
+    alt: "The first Figma Make prototype of the assessment tracker",
+    width: 2628,
+    height: 1664,
+    title: "Figma Make Iteration",
+    body: "Under tight timeline constraints, I took our concepts straight into Figma Make to rapidly build an interactive prototype for stakeholder testing.",
+    gaps: [
+      "Lack of Commenting Features",
+      "Disjointed Information Architecture",
+      "Poor Visual Design",
+    ],
+  },
+  {
+    number: "02",
+    src: media("iterations-frame-2.png"),
+    alt: "The yellow side-tab version of the review inbox",
+    width: 2632,
+    height: 1664,
+    title: "First Redesign",
+    body: "Following initial feedback rounds, I moved into Figma to build our first manual redesign.",
+    gaps: ["Accessibility Below WCAG", "Dated Visuals"],
+  },
+] as const;
+
+function Iterations() {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const reduced = useReducedMotion();
+
+  const viewSlide = (index: number) => {
+    const scroller = scrollerRef.current;
+    const slide = scroller?.querySelectorAll("article")[index] as HTMLElement | undefined;
+    if (!scroller || !slide) return;
+    const left = slide.offsetLeft + slide.offsetWidth / 2 - scroller.clientWidth / 2;
+    scroller.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const update = () => {
+      const mid = scroller.scrollLeft + scroller.clientWidth / 2;
+      let next = 0;
+      let best = Infinity;
+      scroller.querySelectorAll("article").forEach((el, index) => {
+        const node = el as HTMLElement;
+        const distance = Math.abs(node.offsetLeft + node.offsetWidth / 2 - mid);
+        if (distance < best) {
+          best = distance;
+          next = index;
+        }
+      });
+      setActive((current) => (current === next ? current : next));
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return (
+    <section aria-label="Iterations" data-nav="" className="mt-[85px] flex flex-col gap-[34px]">
+      <div className="flex flex-col gap-[10px]">
+        <p className="text-[20px] leading-[27px] font-medium">Iterations</p>
+        <p className="font-medium">I had two main iterations before my final design.</p>
+      </div>
+      <div
+        ref={scrollerRef}
+        className="-mx-[10px] flex snap-x snap-mandatory gap-[10px] overflow-x-auto overscroll-x-contain px-[24px] [scrollbar-width:none] md:px-[calc((100vw-(7*(100vw-130px)/12+60px))/2)] [&::-webkit-scrollbar]:hidden"
+      >
+        {ITERATIONS.map((slide, index) => {
+          const selected = index === active;
+          return (
+            <article
+              key={slide.number}
+              aria-current={selected ? "true" : undefined}
+              tabIndex={0}
+              onClick={() => viewSlide(index)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                viewSlide(index);
+              }}
+              className="flex w-[calc(100vw-48px)] shrink-0 cursor-pointer snap-center items-start gap-[10px] md:w-[calc(7*(100vw-130px)/12+60px)]"
+            >
+              <p
+                className={`shrink-0 transition-colors duration-300 motion-reduce:transition-none ${selected ? "text-black" : "text-black/50"}`}
+              >
+                {slide.number}
+              </p>
+              <div className="flex min-w-0 flex-1 flex-col gap-[10px]">
+                <Image
+                  src={slide.src}
+                  alt={slide.alt}
+                  width={slide.width}
+                  height={slide.height}
+                  quality={95}
+                  sizes="(min-width: 768px) 720px, 92vw"
+                  className={`h-auto w-full transition-opacity duration-300 motion-reduce:transition-none ${selected ? "opacity-100" : "opacity-40"}`}
+                />
+                <div
+                  className={`grid grid-cols-1 gap-x-[8px] gap-y-[10px] transition-colors duration-300 motion-reduce:transition-none md:grid-cols-2 ${selected ? "text-black" : "text-black/50"}`}
+                >
+                  <div className="flex flex-col gap-[5px]">
+                    <p className="font-medium">{slide.title}</p>
+                    <p>{slide.body}</p>
+                  </div>
+                  <div className="flex flex-col gap-[5px]">
+                    <p className="font-medium">Gaps</p>
+                    <div>
+                      {slide.gaps.map((line) => (
+                        <p key={line} className="flex items-start gap-[6px]">
+                          <svg
+                            aria-hidden
+                            viewBox="0 0 12 12"
+                            width="12"
+                            height="12"
+                            className="mt-[3px] shrink-0"
+                            fill="none"
+                          >
+                            <path
+                              d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
+                              stroke="#e11d1d"
+                              strokeWidth="1.5"
+                              strokeLinecap="square"
+                            />
+                          </svg>
+                          <span>{line}</span>
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Next() {
+  return (
+    <div className="grid grid-cols-1 items-start gap-y-4 md:grid-cols-12 md:gap-x-[10px]">
+      <div className="flex flex-col gap-[5px] md:col-span-8 md:col-start-5">
         <NextProject
           href="/umg"
           title="Universal Music Group: Redesigned low-code tools with AI"
           image={{
-            src: "/assets/work/v6/umg-textured.png",
-            alt: "Hardware Asset Management scan screen on a textured background",
+            src: "/assets/case-studies/v6/umg/design-refine-cover.png",
+            alt: "Hardware Asset Management scan screen on a blue gradient",
           }}
         />
         <EndRoom />
       </div>
     </div>
-    </div>
-    </ActiveStepProvider>
   );
 }
 
 export function V6SoarCaseStudy() {
+  const researchRef = useRef<HTMLElement>(null);
+  const [goalHeight, setGoalHeight] = useState<number>();
+
+  useEffect(() => {
+    const node = researchRef.current;
+    if (!node) return;
+    const query = window.matchMedia("(min-width: 768px)");
+    const apply = () => {
+      setGoalHeight(query.matches ? node.getBoundingClientRect().height : undefined);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(node);
+    query.addEventListener("change", apply);
+    return () => {
+      observer.disconnect();
+      query.removeEventListener("change", apply);
+    };
+  }, []);
+
   return (
-    <article className="min-h-full bg-[#fafafa] font-montserrat text-[13px] leading-[16px] text-black">
+    <article className="min-h-full bg-[#fafafa] font-host text-[14px] leading-[17px] font-normal text-black">
       <Nav />
       <div className="px-[10px]">
-        <Study />
+        <Overview />
+        <Problem />
+        <Research sectionRef={researchRef} />
+        <Goal height={goalHeight} />
+        <Design />
+        <Decisions />
+        <Iterations />
+        <Impact />
+        <Takeaways />
+        <Next />
       </div>
       <PearlFooter />
     </article>

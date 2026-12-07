@@ -11,7 +11,7 @@ export function CaseStudyPage({ project }: { project: Project }) {
 
   return (
     <div className="min-h-full bg-white">
-      {project.id === "umg" || project.id === "soar" ? null : (
+      {project.id === "umg" || project.id === "soar" || project.id === "nissan" ? null : (
         <button
           type="button"
           onClick={onReturn}

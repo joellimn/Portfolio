@@ -3,6 +3,7 @@
 import type { RefObject } from "react";
 import Image from "next/image";
 import type { Project } from "@/data/projects";
+import { V6NissanCaseStudy } from "@/components/case-studies/V6NissanCaseStudy";
 import { V6SoarCaseStudy } from "@/components/case-studies/V6SoarCaseStudy";
 import { V6UmgCaseStudy } from "@/components/case-studies/V6UmgCaseStudy";
 import { WearittCaseStudy } from "@/components/case-studies/WearittCaseStudy";
@@ -55,6 +56,14 @@ export function CaseStudyView({
     return (
       <div ref={scrollRef} className="min-h-screen bg-white">
         <V6UmgCaseStudy />
+      </div>
+    );
+  }
+
+  if (project.id === "nissan") {
+    return (
+      <div ref={scrollRef} className="min-h-screen bg-white">
+        <V6NissanCaseStudy />
       </div>
     );
   }
