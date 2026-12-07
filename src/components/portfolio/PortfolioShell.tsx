@@ -27,6 +27,8 @@ const NAV_ROW = 27;
 const NAV_DROP_MS = 240;
 const NAV_FADE_MS = 90;
 const NAV_STAGGER_MS = 26;
+/** "bar" lists the sections in the header. "menu" restores the hover dropdown. */
+const SECTION_NAV = "bar" as "bar" | "menu";
 const COVER_HOLD_MS = 1000;
 const COVER_FADE_S = 0.5;
 const COVER_LIFT = 0.5;
@@ -68,15 +70,11 @@ const BANNERS: Record<string, { title: string; src?: string; alt: string }> = {
   },
 };
 
-function SiteNav({
-  work,
-  project,
+function SectionDropdown({
   section,
   sections,
   onSection,
 }: {
-  work: boolean;
-  project?: string;
   section?: string;
   sections: string[];
   onSection: (name: string) => void;
@@ -95,82 +93,127 @@ function SiteNav({
     return () => window.clearTimeout(id);
   }, [menu, reduced]);
 
+  if (sections.length === 0) return null;
+
+  return (
+    <div
+      className="relative col-span-8 col-start-5 hidden h-[30px] md:block"
+      onMouseEnter={() => setMenu(true)}
+      onMouseLeave={() => {
+        setMenu(false);
+        setShown(false);
+      }}
+    >
+      <div className="absolute top-[1.5px] left-0 z-20 w-max">
+        <div className="invisible grid h-[27px]" aria-hidden>
+          {sections.map((name) => (
+            <span
+              key={name}
+              className="col-start-1 row-start-1 px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap"
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+        <div
+          className={`absolute inset-x-0 top-0 overflow-hidden bg-white shadow-none motion-reduce:transition-none ${
+            menu ? "" : "pointer-events-none"
+          }`}
+          style={{
+            height: (menu ? sections.length : 1) * NAV_ROW,
+            transition: reduced ? "none" : `height ${NAV_DROP_MS}ms ease-out`,
+          }}
+        >
+          {sections.map((name, index) => {
+            const current = name === section;
+            const distance = Math.abs(index - currentIndex);
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-current={current ? "location" : undefined}
+                aria-hidden={current || shown ? undefined : true}
+                tabIndex={current || shown ? 0 : -1}
+                onClick={() => {
+                  onSection(name);
+                  setMenu(false);
+                  setShown(false);
+                }}
+                className={`absolute inset-x-0 flex h-[27px] cursor-pointer items-center justify-center px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap hover:text-black ${
+                  current ? "z-10 text-black" : "text-black/50"
+                } ${current || shown ? "" : "pointer-events-none"}`}
+                style={{
+                  top: menu ? index * NAV_ROW : 0,
+                  opacity: current || shown ? 1 : 0,
+                  transition: reduced
+                    ? "none"
+                    : current
+                      ? `top ${NAV_DROP_MS}ms ease-out`
+                      : shown
+                        ? `opacity ${NAV_FADE_MS}ms ease-out ${Math.max(0, distance - 1) * NAV_STAGGER_MS}ms`
+                        : "none",
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SiteNav({
+  work,
+  project,
+  section,
+  sections,
+  onSection,
+}: {
+  work: boolean;
+  project?: string;
+  section?: string;
+  sections: string[];
+  onSection: (name: string) => void;
+}) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-[30px] bg-white font-host text-[14px] leading-[16px] font-medium text-black">
       <div className="grid h-full grid-cols-12 items-center gap-x-[10px] px-[10px]">
-        <div className="col-span-4">
+        <div className="col-span-1">
           <Link href="/" className="whitespace-nowrap uppercase">
             Joel Lim
           </Link>
         </div>
+        {project ? (
+          <p className="col-start-3 hidden min-w-0 whitespace-nowrap md:block">{project}</p>
+        ) : null}
         {project && section ? (
-          <div
-            className="relative col-span-8 col-start-5 hidden h-[30px] md:block"
-            onMouseEnter={() => setMenu(true)}
-            onMouseLeave={() => {
-              setMenu(false);
-              setShown(false);
-            }}
-          >
-            {sections.length > 0 ? (
-              <div className="absolute top-[1.5px] left-0 z-20 w-max">
-                <div className="invisible grid h-[27px]" aria-hidden>
-                  {sections.map((name) => (
-                    <span
-                      key={name}
-                      className="col-start-1 row-start-1 px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap"
-                    >
-                      {name}
-                    </span>
-                  ))}
-                </div>
-                <div
-                  className={`absolute inset-x-0 top-0 overflow-hidden bg-white shadow-none motion-reduce:transition-none ${
-                    menu ? "" : "pointer-events-none"
-                  }`}
-                  style={{
-                    height: (menu ? sections.length : 1) * NAV_ROW,
-                    transition: reduced ? "none" : `height ${NAV_DROP_MS}ms ease-out`,
-                  }}
-                >
-                  {sections.map((name, index) => {
-                    const current = name === section;
-                    const distance = Math.abs(index - currentIndex);
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        aria-current={current ? "location" : undefined}
-                        aria-hidden={current || shown ? undefined : true}
-                        tabIndex={current || shown ? 0 : -1}
-                        onClick={() => {
-                          onSection(name);
-                          setMenu(false);
-                          setShown(false);
-                        }}
-                        className={`absolute inset-x-0 flex h-[27px] cursor-pointer items-center justify-center px-[12px] text-[14px] leading-[16px] font-medium whitespace-nowrap hover:text-black ${
-                          current ? "z-10 text-black" : "text-black/50"
-                        } ${current || shown ? "" : "pointer-events-none"}`}
-                        style={{
-                          top: menu ? index * NAV_ROW : 0,
-                          opacity: current || shown ? 1 : 0,
-                          transition: reduced
-                            ? "none"
-                            : current
-                              ? `top ${NAV_DROP_MS}ms ease-out`
-                              : shown
-                                ? `opacity ${NAV_FADE_MS}ms ease-out ${Math.max(0, distance - 1) * NAV_STAGGER_MS}ms`
-                                : "none",
-                        }}
-                      >
-                        {name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </div>
+          SECTION_NAV === "menu" ? (
+            <SectionDropdown section={section} sections={sections} onSection={onSection} />
+          ) : (
+            <nav
+              aria-label="Sections"
+              className="col-span-8 col-start-5 hidden items-center gap-[10px] md:flex"
+            >
+              {sections.map((name) => {
+                const current = name === section;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-current={current ? "location" : undefined}
+                    onClick={() => onSection(name)}
+                    className={`cursor-pointer whitespace-nowrap hover:text-black ${
+                      current ? "text-black" : "text-black/50"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </nav>
+          )
         ) : null}
       </div>
       <nav
