@@ -22,7 +22,7 @@ export default function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#fafafa] font-host text-[14px] leading-[17px] font-normal text-black">
       <header className="sticky top-0 z-10 flex h-[30px] items-center justify-between bg-[#fafafa] pr-[5px] pl-[10px] text-[14px] leading-[16px] font-medium">
-        <Link href="/" className="whitespace-nowrap">
+        <Link href="/" className="whitespace-nowrap uppercase">
           Joel Lim
         </Link>
         <nav aria-label="Pages" className="flex items-center">

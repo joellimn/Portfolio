@@ -99,7 +99,7 @@ function SiteNav({
     <header className="fixed inset-x-0 top-0 z-50 h-[30px] bg-white font-host text-[14px] leading-[16px] font-medium text-black">
       <div className="grid h-full grid-cols-12 items-center gap-x-[10px] px-[10px]">
         <div className="col-span-4">
-          <Link href="/" className="whitespace-nowrap">
+          <Link href="/" className="whitespace-nowrap uppercase">
             Joel Lim
           </Link>
         </div>
