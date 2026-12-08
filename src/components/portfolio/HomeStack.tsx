@@ -185,7 +185,7 @@ function loopHeight() {
 
 /** Keeps the page inside the middle loop. Jumping by exactly one loop lands on
  * identical content, so the wrap can't be seen. */
-function useInfiniteScroll(programmatic: RefObject<boolean>) {
+function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject<boolean>) {
   const pathname = usePathname();
   const onHome = pathname === "/";
 
@@ -208,8 +208,8 @@ function useInfiniteScroll(programmatic: RefObject<boolean>) {
 
     // Covers scale with the viewport, so a resize must rescale the scroll
     // position too or the pearl drifts off its slot.
-    const observer = new ResizeObserver(() => {
-      const height = loopHeight();
+    const rescale = (height: number) => {
+      if (touching.current) return;
       if (height > 0 && previous > 0 && height !== previous) {
         programmatic.current = true;
         window.scrollTo({
@@ -219,18 +219,29 @@ function useInfiniteScroll(programmatic: RefObject<boolean>) {
         programmatic.current = false;
       }
       previous = height;
+    };
+    const observer = new ResizeObserver(() => {
+      rescale(loopHeight());
     });
     const loop = document.querySelector("[data-loop]");
     if (loop) observer.observe(loop);
+    const onUp = () => {
+      requestAnimationFrame(() => rescale(loopHeight()));
+    };
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
 
     return () => {
       observer.disconnect();
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
-  }, [onHome, programmatic]);
+  }, [onHome, programmatic, touching]);
 
   useEffect(() => {
     if (!onHome) return;
     const wrap = () => {
+      if (touching.current) return;
       const height = loopHeight();
       if (height <= 0) return;
       const y = window.scrollY;
@@ -240,12 +251,28 @@ function useInfiniteScroll(programmatic: RefObject<boolean>) {
       window.scrollTo({ top: next, behavior: "instant" });
       programmatic.current = false;
     };
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") touching.current = true;
+    };
+    const onUp = () => {
+      if (!touching.current) return;
+      touching.current = false;
+      wrap();
+    };
     window.addEventListener("scroll", wrap, { passive: true });
-    return () => window.removeEventListener("scroll", wrap);
-  }, [onHome, programmatic]);
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("scroll", wrap);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [onHome, programmatic, touching]);
 }
 
-function useAutoScroll(programmatic: RefObject<boolean>) {
+function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boolean>) {
   const pathname = usePathname();
   const onHome = pathname === "/";
 
@@ -265,7 +292,7 @@ function useAutoScroll(programmatic: RefObject<boolean>) {
       const dt = Math.min(32, now - last);
       last = now;
       const tile = document.querySelector<HTMLElement>("[data-cover]");
-      if (now < pausedUntil || document.hidden) {
+      if (touching.current || now < pausedUntil || document.hidden) {
         y = window.scrollY;
       } else if (tile) {
         y += ((tile.offsetHeight + 5) / COVER_SECONDS) * (dt / 1000);
@@ -339,7 +366,7 @@ function useAutoScroll(programmatic: RefObject<boolean>) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
     };
-  }, [onHome, programmatic]);
+  }, [onHome, programmatic, touching]);
 }
 
 function useActiveCover() {
@@ -386,8 +413,9 @@ function useActiveCover() {
 export function HomeStack() {
   const { panelRef, active } = useActiveCover();
   const programmatic = useRef(false);
-  useInfiniteScroll(programmatic);
-  useAutoScroll(programmatic);
+  const touching = useRef(false);
+  useInfiniteScroll(programmatic, touching);
+  useAutoScroll(programmatic, touching);
 
   return (
     <div className="home-stack min-h-screen bg-[#fafafa] font-host text-[14px] leading-[17px] font-normal text-black">

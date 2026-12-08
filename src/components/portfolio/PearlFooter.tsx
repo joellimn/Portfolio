@@ -60,6 +60,7 @@ export function PearlFooter() {
         </div>
       </div>
 
+      <div className="site-footer-meta contents">
       <p className="absolute bottom-5 left-[34px] z-10">Nashville {time ?? "--:--:--"}</p>
 
       <div className="absolute right-[30px] bottom-5 z-10 flex gap-x-[25px]">
@@ -87,6 +88,7 @@ export function PearlFooter() {
             X
           </a>
         </div>
+      </div>
       </div>
     </footer>
   );

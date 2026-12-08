@@ -905,6 +905,14 @@ th {
   --stack-pad: max(28px, calc(50svh - var(--tile-h) / 2 - 30px));
 }
 
+/* The phone toolbar shows and hides while a finger is down, and svh follows
+   it. A changing pad resizes the stack mid-swipe. lvh stays put. */
+@media (max-width: 767px) {
+  .home-stack {
+    --stack-pad: max(28px, calc(50lvh - var(--tile-h) / 2 - 30px));
+  }
+}
+
 @media (min-width: 48rem) {
   .home-stack {
     --tile-h: calc((100vw - 30px) * 361 / 1171);
@@ -1139,6 +1147,36 @@ th {
   --lx: 50%;
   --ly: 42%;
   --light: 0;
+}
+
+@media (max-width: 767px) {
+  .site-footer {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-footer-mark {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 28px auto 16px;
+    transform: none;
+  }
+
+  .site-footer-meta {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 0 20px 20px;
+  }
+
+  .site-footer-meta > p,
+  .site-footer-meta > div {
+    position: static;
+  }
 }
 
 .site-footer-logo,

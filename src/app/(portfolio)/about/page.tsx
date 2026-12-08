@@ -86,10 +86,10 @@ export default function AboutPage() {
                     <span className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span>{job.org}</span>
+                    <span className="font-medium">{job.org}</span>
                   </p>
                   <p className="md:col-span-3">{job.role}</p>
-                  <p className="md:col-span-2">{job.dates}</p>
+                  <p className="md:col-span-2 text-black/50">{job.dates}</p>
                 </li>
               ))}
             </ul>

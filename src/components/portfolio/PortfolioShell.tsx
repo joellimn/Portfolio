@@ -587,7 +587,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             aria-label="Case study"
             aria-busy={coverFor === sheet.id || undefined}
             className={`fixed inset-0 z-40 overflow-y-auto bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-              reduced ? "" : "scroll-smooth"
+              reduced ? "" : "scroll-smooth [@media(hover:none)_and_(pointer:coarse)]:scroll-auto"
             }`}
             style={{
               ...(coverFor === sheet.id ? { overflow: "hidden" } : null),
