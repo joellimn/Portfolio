@@ -318,6 +318,8 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const caseId = caseStudyIdFromPath(pathname);
   const firstPaint = useRef(true);
   const studyRef = useRef<HTMLDivElement>(null);
+  /** Slide-up decision for the sheet currently open. Kept stable when its banner ends. */
+  const sheetStill = useRef<{ id: string; still: boolean } | null>(null);
   const [sheet, setSheet] = useState<{ id: string; node: ReactNode } | null>(
     () => (caseId ? { id: caseId, node: children } : null),
   );
@@ -372,15 +374,20 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   }, [coverFor, reduced]);
 
   useLayoutEffect(() => {
-    const project = caseId ? BANNERS[caseId]?.title : undefined;
-    const root = studyRef.current?.parentElement;
-    if (!project || coverFor || !(root instanceof HTMLElement)) {
+    const projectTitle = caseId ? BANNERS[caseId]?.title : undefined;
+    if (!projectTitle || coverFor) {
       setSection("");
       setSections([]);
       return;
     }
 
+    let root: HTMLElement | null = null;
+    let frame = 0;
+    let tries = 0;
+    let stopped = false;
+
     const read = () => {
+      if (!root) return;
       const nodes = [...root.querySelectorAll<HTMLElement>("section[data-nav]")];
       const names = nodes.map((node) => node.getAttribute("aria-label") ?? "");
       let name = names[0] ?? "";
@@ -395,11 +402,29 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
       );
     };
 
-    read();
-    root.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("resize", read);
+    const connect = () => {
+      if (stopped) return;
+      const next =
+        studyRef.current?.parentElement ??
+        document.querySelector<HTMLElement>('[aria-label="Case study"]');
+      if (!(next instanceof HTMLElement)) {
+        if (tries < 20) {
+          tries += 1;
+          frame = requestAnimationFrame(connect);
+        }
+        return;
+      }
+      root = next;
+      read();
+      root.addEventListener("scroll", read, { passive: true });
+      window.addEventListener("resize", read);
+    };
+
+    connect();
     return () => {
-      root.removeEventListener("scroll", read);
+      stopped = true;
+      cancelAnimationFrame(frame);
+      root?.removeEventListener("scroll", read);
       window.removeEventListener("resize", read);
     };
   }, [caseId, coverFor, sheet?.id]);
@@ -436,6 +461,15 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   }, [open, router]);
 
   const skipEnter = firstPaint.current && Boolean(caseId);
+  if (!sheet) {
+    sheetStill.current = null;
+  } else if (sheetStill.current?.id !== sheet.id) {
+    sheetStill.current = {
+      id: sheet.id,
+      still: Boolean(skipEnter || reduced || coverFor === sheet.id),
+    };
+  }
+  const enterStill = sheetStill.current?.still === true;
   const homeCovered = open || Boolean(sheet);
   const otherPage = pathname !== "/" && !caseId;
   const showNav = pathname === "/" || Boolean(caseId);
@@ -471,11 +505,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
               ...(coverFor === sheet.id ? { overflow: "hidden" } : null),
               ...(coverFor === sheet.id && !studyShown ? { opacity: 0 } : null),
             }}
-            initial={
-              skipEnter || coverFor === sheet.id || reduced
-                ? false
-                : { transform: "translateY(100%)" }
-            }
+            initial={enterStill ? false : { transform: "translateY(100%)" }}
             animate={
               reduced
                 ? { opacity: 1 }
