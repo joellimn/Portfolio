@@ -77,12 +77,17 @@ export default function AboutPage() {
               Work Experience
             </p>
             <ul className="md:col-span-8 md:col-start-5">
-              {EXPERIENCE.map((job) => (
+              {EXPERIENCE.map((job, index) => (
                 <li
                   key={job.org}
-                  className="grid grid-cols-1 gap-y-[2px] py-[6px] md:grid-cols-8 md:gap-x-[10px] md:py-[6px]"
+                  className="group grid grid-cols-1 gap-y-[2px] py-[6px] md:grid-cols-8 md:gap-x-[10px] md:py-[6px]"
                 >
-                  <p className="md:col-span-3">{job.org}</p>
+                  <p className="flex items-start gap-[10px] md:col-span-3">
+                    <span className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>{job.org}</span>
+                  </p>
                   <p className="md:col-span-3">{job.role}</p>
                   <p className="md:col-span-2">{job.dates}</p>
                 </li>

@@ -164,6 +164,90 @@ function SectionDropdown({
   );
 }
 
+function SectionBar({
+  section,
+  sections,
+  onSection,
+  reserve,
+}: {
+  section: string;
+  sections: string[];
+  onSection: (name: string) => void;
+  reserve: number;
+}) {
+  const scrollerRef = useRef<HTMLElement>(null);
+  const [fade, setFade] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const update = () => {
+      setFade({
+        left: el.scrollLeft > 1,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!delta) return;
+      const next = Math.min(el.scrollWidth - el.clientWidth, Math.max(0, el.scrollLeft + delta));
+      if (next === el.scrollLeft) return;
+      event.preventDefault();
+      el.scrollLeft = next;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("scroll", update);
+      el.removeEventListener("wheel", onWheel);
+      observer.disconnect();
+    };
+  }, [sections, reserve]);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    const current = el?.querySelector<HTMLElement>("[aria-current='location']");
+    if (!el || !current) return;
+    const pad = 24;
+    const box = el.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    if (item.left < box.left + pad) el.scrollLeft -= box.left + pad - item.left;
+    else if (item.right > box.right - pad) el.scrollLeft += item.right - (box.right - pad);
+  }, [section, sections, reserve]);
+
+  const mask = `linear-gradient(to right, ${fade.left ? "transparent" : "#000"} 0, #000 20px, #000 calc(100% - 28px), ${fade.right ? "transparent" : "#000"} 100%)`;
+
+  return (
+    <nav
+      ref={scrollerRef}
+      aria-label="Sections"
+      className="col-span-8 col-start-5 hidden min-w-0 items-center gap-[10px] overflow-x-auto overscroll-x-contain md:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      style={{ marginRight: reserve, maskImage: mask, WebkitMaskImage: mask }}
+    >
+      {sections.map((name) => {
+        const current = name === section;
+        return (
+          <button
+            key={name}
+            type="button"
+            aria-current={current ? "location" : undefined}
+            onClick={() => onSection(name)}
+            className={`cursor-pointer whitespace-nowrap hover:text-black ${
+              current ? "text-black" : "text-black/50"
+            }`}
+          >
+            {name}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 function SiteNav({
   work,
   project,
@@ -177,6 +261,19 @@ function SiteNav({
   sections: string[];
   onSection: (name: string) => void;
 }) {
+  const pagesRef = useRef<HTMLElement>(null);
+  const [pagesWidth, setPagesWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = pagesRef.current;
+    if (!el) return;
+    const update = () => setPagesWidth(el.offsetWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-[30px] bg-white font-host text-[14px] leading-[16px] font-medium text-black">
       <div className="grid h-full grid-cols-12 items-center gap-x-[10px] px-[10px]">
@@ -192,31 +289,17 @@ function SiteNav({
           SECTION_NAV === "menu" ? (
             <SectionDropdown section={section} sections={sections} onSection={onSection} />
           ) : (
-            <nav
-              aria-label="Sections"
-              className="col-span-8 col-start-5 hidden items-center gap-[10px] md:flex"
-            >
-              {sections.map((name) => {
-                const current = name === section;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-current={current ? "location" : undefined}
-                    onClick={() => onSection(name)}
-                    className={`cursor-pointer whitespace-nowrap hover:text-black ${
-                      current ? "text-black" : "text-black/50"
-                    }`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-            </nav>
+            <SectionBar
+              section={section}
+              sections={sections}
+              onSection={onSection}
+              reserve={Math.max(0, pagesWidth - 10)}
+            />
           )
         ) : null}
       </div>
       <nav
+        ref={pagesRef}
         aria-label="Pages"
         className="absolute inset-y-0 right-0 z-10 flex items-center bg-white pr-[5px]"
       >
@@ -318,6 +401,11 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const caseId = caseStudyIdFromPath(pathname);
   const firstPaint = useRef(true);
   const studyRef = useRef<HTMLDivElement>(null);
+  // The exiting sheet's ref cleanup would otherwise null this after the next one mounts.
+  const setStudyNode = (node: HTMLDivElement | null) => {
+    if (node) studyRef.current = node;
+    else if (!studyRef.current?.isConnected) studyRef.current = null;
+  };
   /** Slide-up decision for the sheet currently open. Kept stable when its banner ends. */
   const sheetStill = useRef<{ id: string; still: boolean } | null>(null);
   const [sheet, setSheet] = useState<{ id: string; node: ReactNode } | null>(
@@ -405,7 +493,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
     const connect = () => {
       if (stopped) return;
       const next =
-        studyRef.current?.parentElement ??
+        (studyRef.current?.isConnected ? studyRef.current.parentElement : null) ??
         document.querySelector<HTMLElement>('[aria-label="Case study"]');
       if (!(next instanceof HTMLElement)) {
         if (tries < 20) {
@@ -526,7 +614,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
             }
             transition={{ duration: reduced ? 0 : SHEET_DURATION, ease: EASE_OUT }}
           >
-            <div ref={studyRef} className="min-h-full">
+            <div ref={setStudyNode} className="min-h-full">
               {sheet.node}
             </div>
             <ScrollThumb />
@@ -550,7 +638,9 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
           section={section}
           sections={sections}
           onSection={(name) => {
-            const root = studyRef.current?.parentElement;
+            const root =
+              (studyRef.current?.isConnected ? studyRef.current.parentElement : null) ??
+              document.querySelector<HTMLElement>('[aria-label="Case study"]');
             if (!(root instanceof HTMLElement)) return;
             const node = [...root.querySelectorAll<HTMLElement>("section[data-nav]")].find(
               (item) => item.getAttribute("aria-label") === name,
