@@ -66,7 +66,7 @@ const COPIES = 3;
 const HOME = 1;
 /** One cover, plus the 5px gap, takes this long to pass. */
 const COVER_SECONDS = 16;
-/** How long a manual scroll holds the autoscroll. */
+/** How long a manual scroll holds the autoscroll. Drift starts only after one. */
 const PAUSE_MS = 4000;
 
 function ProjectLines({ project }: { project: Project }) {
@@ -256,6 +256,7 @@ function useAutoScroll(programmatic: RefObject<boolean>) {
     let frame = 0;
     let last = performance.now();
     let pausedUntil = 0;
+    let started = false;
     // Fractional position. Reading scrollY each frame drops subpixel steps,
     // so a slow drift never moves.
     let y = window.scrollY;
@@ -277,20 +278,66 @@ function useAutoScroll(programmatic: RefObject<boolean>) {
       frame = requestAnimationFrame(tick);
     };
 
-    const pause = () => {
+    const begin = () => {
+      if (started) return;
+      started = true;
+      pausedUntil = performance.now() + PAUSE_MS;
+      y = window.scrollY;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    let pointerDown = false;
+    const onPointerDown = () => {
+      pointerDown = true;
+    };
+    const onPointerUp = () => {
+      pointerDown = false;
+    };
+    // Image loads and the loop wrap also scroll. Only a person should start the drift.
+    const onScroll = () => {
+      if (programmatic.current || !pointerDown) return;
+      begin();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "PageDown" ||
+        event.key === "PageUp" ||
+        event.key === "Home" ||
+        event.key === "End" ||
+        event.key === " "
+      ) {
+        begin();
+      }
+      if (!started) return;
       pausedUntil = performance.now() + PAUSE_MS;
       y = window.scrollY;
     };
 
-    frame = requestAnimationFrame(tick);
+    const pause = () => {
+      begin();
+      pausedUntil = performance.now() + PAUSE_MS;
+      y = window.scrollY;
+    };
+
     window.addEventListener("wheel", pause, { passive: true });
-    window.addEventListener("touchstart", pause, { passive: true });
-    window.addEventListener("keydown", pause);
+    window.addEventListener("touchmove", pause, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", pause);
-      window.removeEventListener("touchstart", pause);
-      window.removeEventListener("keydown", pause);
+      window.removeEventListener("touchmove", pause);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
     };
   }, [onHome, programmatic]);
 }
