@@ -54,7 +54,7 @@ function Overview() {
   return (
     <section aria-label="Overview" data-nav="" className="pt-[80px] font-host leading-[17px] font-normal">
       <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:items-stretch md:gap-x-[10px]">
-        <div className="md:col-span-3">
+        <div className="md:sticky md:top-[30px] md:col-span-3 md:self-start">
           <div className="flex flex-col gap-[10px]">
             <p className="text-[20px] leading-[27px] font-medium">Overview</p>
             <p>

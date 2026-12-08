@@ -407,19 +407,32 @@ function PainList({
 }) {
   return (
     <ul className="flex flex-col gap-[10px]" onMouseLeave={() => onHover(null)}>
-      {items.map((item, index) => (
-        <li
-          key={item}
-          onMouseEnter={() => onHover(index)}
-          onFocus={() => onHover(index)}
-          onBlur={() => onHover(null)}
-          tabIndex={0}
-          className="flex cursor-default gap-[6px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <LineMarker kind="x" />
-          <span>{item}</span>
-        </li>
-      ))}
+      {items.map((item, index) => {
+        const number = String(index + 1).padStart(2, "0");
+        return (
+          <li
+            key={item}
+            onMouseEnter={() => onHover(index)}
+            onFocus={() => onHover(index)}
+            onBlur={() => onHover(null)}
+            tabIndex={0}
+            className="group flex cursor-default items-start gap-[6px] rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <span className="relative shrink-0">
+              <span className="invisible" aria-hidden>
+                {number}
+              </span>
+              <span className="absolute top-0 left-0 transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none [@media(hover:none)]:opacity-0">
+                <LineMarker kind="x" />
+              </span>
+              <span className="absolute top-0 left-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
+                {number}
+              </span>
+            </span>
+            <span>{item}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -485,6 +498,7 @@ function UserResearch() {
             />
             <Marks marks={RESEARCH_MARKS} active={active} />
           </div>
+          <p className="pt-[10px] text-right text-[10px] leading-[13px]">Original Power App</p>
         </div>
       </div>
     </section>
@@ -711,10 +725,12 @@ function Takeaways() {
       <div className="grid grid-cols-1 items-start gap-y-[34px] md:h-full md:grid-cols-12 md:gap-x-[10px]">
         <div className="flex flex-col gap-[10px] md:sticky md:top-[30px] md:col-span-3 md:self-start">
           <p className="text-[20px] leading-[27px] font-medium">Takeaways</p>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-[10px]">
             {TAKEAWAYS.map(([number, line]) => (
-              <p key={number} className="flex items-start gap-[10px]">
-                <span className="shrink-0">{number}</span>
+              <p key={number} className="group flex items-start gap-[10px]">
+                <span className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                  {number}
+                </span>
                 <span>{line}</span>
               </p>
             ))}

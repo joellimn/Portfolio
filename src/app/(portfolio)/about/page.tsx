@@ -47,7 +47,7 @@ export default function AboutPage() {
       <main className="px-[10px]">
         <section aria-label="Introduction" className="pt-[80px]">
           <div className="grid grid-cols-1 items-start gap-y-[34px] md:grid-cols-12 md:gap-x-[10px]">
-            <div className="flex flex-col gap-[10px] md:col-span-3">
+            <div className="flex flex-col gap-[10px] md:sticky md:top-[30px] md:col-span-3 md:self-start">
               <p className="text-[20px] leading-[27px] font-medium">Introduction</p>
               <p>
                 I am a student at Vanderbilt University from Memphis, Tennessee. Growing up, I was

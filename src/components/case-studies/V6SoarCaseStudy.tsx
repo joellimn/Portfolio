@@ -301,7 +301,7 @@ function ResearchStrip() {
           <li
             key={item.title}
             onMouseEnter={() => setActive(index)}
-            className="flex h-full min-h-0 min-w-[72px] flex-col justify-end transition-[flex-grow] duration-600 ease-out motion-reduce:transition-none"
+            className="flex h-full min-h-0 min-w-[72px] flex-col justify-end transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ flexGrow: selected ? 586 : 138.475, flexBasis: 0 }}
           >
             <div
@@ -363,7 +363,7 @@ function ResearchStrip() {
       aria-label="Research sequence"
     >
       <div
-        className="h-full bg-black transition-[width] duration-500 ease-in-out motion-reduce:transition-none"
+        className="h-full bg-black transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{ width: `${((active + 1) / RESEARCH.length) * 100}%` }}
       />
     </div>
@@ -877,10 +877,12 @@ function Takeaways() {
       <div className="grid grid-cols-1 items-start gap-y-[34px] md:h-full md:grid-cols-12 md:gap-x-[10px]">
         <div className="flex flex-col gap-[10px] md:sticky md:top-[30px] md:col-span-3 md:self-start">
           <p className="text-[20px] leading-[27px] font-medium">Takeaways</p>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-[10px]">
             {TAKEAWAYS.map(([number, line]) => (
-              <p key={number} className="flex items-start gap-[10px]">
-                <span className="shrink-0">{number}</span>
+              <p key={number} className="group flex items-start gap-[10px]">
+                <span className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                  {number}
+                </span>
                 <span>{line}</span>
               </p>
             ))}
