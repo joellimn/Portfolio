@@ -645,12 +645,12 @@ function RefineCopy({ className }: { className: string }) {
 
 function RefineFigma() {
   return (
-    <section
-      aria-label="Refining on Figma"
-      className="relative -mx-[10px] mt-[85px] h-[calc(100dvh-30px)] overflow-hidden font-host leading-[17px] font-normal"
-    >
-      <RefineCover />
-      <RefineCopy className="absolute top-[20px] left-[10px] z-10 flex max-w-[500px] flex-col gap-[5px] text-white" />
+    <section aria-label="Refining on Figma" className="mt-[85px] font-host leading-[17px] font-normal">
+      <RefineCopy className="mb-[10px] flex flex-col gap-[5px] md:hidden" />
+      <div className="relative -mx-[10px] h-[min(calc(100vw*1460/2048),calc(100dvh-30px))] overflow-hidden md:h-[calc(100dvh-30px)]">
+        <RefineCover />
+        <RefineCopy className="absolute top-[20px] left-[10px] z-10 hidden max-w-[500px] flex-col gap-[5px] text-white md:flex" />
+      </div>
     </section>
   );
 }

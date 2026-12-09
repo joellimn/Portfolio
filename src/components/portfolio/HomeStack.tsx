@@ -98,6 +98,12 @@ function Loop({ copy }: { copy: number }) {
         data-reveal={home ? undefined : ""}
         className="relative grid aspect-[512/361] w-full place-items-center overflow-hidden bg-[#101010]"
       >
+        <Link
+          href="/about"
+          aria-label="About"
+          tabIndex={home ? undefined : -1}
+          className="absolute inset-0 z-10"
+        />
         <picture className="absolute inset-0 block h-full w-full">
           <source
             srcSet="/assets/opening/logo-light-still.png"
