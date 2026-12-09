@@ -231,14 +231,25 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
     });
     const loop = document.querySelector("[data-loop]");
     if (loop) observer.observe(loop);
+    let waiting = 0;
     const onUp = () => {
-      requestAnimationFrame(() => rescale(loopHeight()));
+      cancelAnimationFrame(waiting);
+      const run = () => {
+        waiting = 0;
+        if (touching.current) {
+          waiting = requestAnimationFrame(run);
+          return;
+        }
+        rescale(loopHeight());
+      };
+      waiting = requestAnimationFrame(run);
     };
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
 
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(waiting);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
@@ -257,23 +268,50 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
       window.scrollTo({ top: next, behavior: "instant" });
       programmatic.current = false;
     };
-    const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "touch") touching.current = true;
-    };
-    const onUp = () => {
-      if (!touching.current) return;
+    // A touch scroll fires pointercancel as soon as the browser takes the
+    // gesture, and the flick continues after touchend. Hold programmatic
+    // jumps until that flick goes quiet, or scrollTo cancels the finger.
+    let finger = false;
+    let settle = 0;
+    const release = () => {
+      settle = 0;
+      if (finger) return;
       touching.current = false;
       wrap();
     };
-    window.addEventListener("scroll", wrap, { passive: true });
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    const holdForMomentum = () => {
+      touching.current = true;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(release, 180);
+    };
+    const onTouchStart = () => {
+      finger = true;
+      window.clearTimeout(settle);
+      settle = 0;
+      touching.current = true;
+    };
+    const onTouchEnd = () => {
+      finger = false;
+      holdForMomentum();
+    };
+    const onScroll = () => {
+      if (finger) return;
+      if (settle) {
+        holdForMomentum();
+        return;
+      }
+      wrap();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     return () => {
-      window.removeEventListener("scroll", wrap);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.clearTimeout(settle);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [onHome, programmatic, touching]);
 }
@@ -301,6 +339,7 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
       if (touching.current || now < pausedUntil || document.hidden) {
         y = window.scrollY;
       } else if (tile) {
+        if (Math.abs(window.scrollY - y) > 1) y = window.scrollY;
         y += ((tile.offsetHeight + 5) / COVER_SECONDS) * (dt / 1000);
         programmatic.current = true;
         window.scrollTo({ top: y, behavior: "instant" });
