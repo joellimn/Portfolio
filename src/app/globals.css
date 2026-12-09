@@ -905,11 +905,23 @@ th {
   --stack-pad: max(28px, calc(50svh - var(--tile-h) / 2 - 30px));
 }
 
-/* The phone toolbar shows and hides while a finger is down, and svh follows
-   it. A changing pad resizes the stack mid-swipe. lvh stays put. */
-@media (max-width: 767px) {
+/* One copy on a phone, logo flush under the bar, footer at the end.
+   The extra loops only exist for the desktop wrap. */
+.home-footer {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
   .home-stack {
-    --stack-pad: max(28px, calc(50lvh - var(--tile-h) / 2 - 30px));
+    --stack-pad: 0px;
+  }
+
+  .home-stack [data-loop]:not([data-loop="1"]) {
+    display: none;
+  }
+
+  .home-footer {
+    display: block;
   }
 }
 

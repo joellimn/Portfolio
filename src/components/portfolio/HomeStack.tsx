@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { usePathname } from "next/navigation";
 import { PlayWhenVisibleVideo } from "@/components/case-studies/CaseStudyVideo";
 import { NissanCover } from "@/components/portfolio/NissanCover";
+import { PearlFooter } from "@/components/portfolio/PearlFooter";
 import { RESUME } from "@/data/contact";
 
 const BIO =
@@ -68,6 +69,8 @@ const HOME = 1;
 const COVER_SECONDS = 16;
 /** How long a manual scroll holds the autoscroll. Drift starts only after one. */
 const PAUSE_MS = 4000;
+/** Phones, including landscape, and any narrow window. No loop jump, no drift. */
+const PLAIN_SCROLL = "(max-width: 767px), (pointer: coarse)";
 
 function ProjectLines({ project }: { project: Project }) {
   return (
@@ -209,13 +212,14 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
   useLayoutEffect(() => {
     if (!onHome) return;
     history.scrollRestoration = "manual";
+    const mobile = window.matchMedia(PLAIN_SCROLL);
     let previous = loopHeight();
-    if (previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
+    if (!mobile.matches && previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
 
     // Covers scale with the viewport, so a resize must rescale the scroll
     // position too or the pearl drifts off its slot.
     const rescale = (height: number) => {
-      if (touching.current) return;
+      if (mobile.matches || touching.current) return;
       if (height > 0 && previous > 0 && height !== previous) {
         programmatic.current = true;
         window.scrollTo({
@@ -244,21 +248,29 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
       };
       waiting = requestAnimationFrame(run);
     };
+    const onMode = () => {
+      if (mobile.matches) return;
+      previous = loopHeight();
+      if (previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
+    };
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
+    mobile.addEventListener("change", onMode);
 
     return () => {
       observer.disconnect();
       cancelAnimationFrame(waiting);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      mobile.removeEventListener("change", onMode);
     };
   }, [onHome, programmatic, touching]);
 
   useEffect(() => {
     if (!onHome) return;
+    const mobile = window.matchMedia(PLAIN_SCROLL);
     const wrap = () => {
-      if (touching.current) return;
+      if (mobile.matches || touching.current) return;
       const height = loopHeight();
       if (height <= 0) return;
       const y = window.scrollY;
@@ -324,6 +336,7 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
     if (!onHome) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const mobile = window.matchMedia(PLAIN_SCROLL);
     let frame = 0;
     let last = performance.now();
     let pausedUntil = 0;
@@ -333,6 +346,7 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
     let y = window.scrollY;
 
     const tick = (now: number) => {
+      if (mobile.matches) return;
       const dt = Math.min(32, now - last);
       last = now;
       const tile = document.querySelector<HTMLElement>("[data-cover]");
@@ -351,7 +365,7 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
     };
 
     const begin = () => {
-      if (started) return;
+      if (mobile.matches || started) return;
       started = true;
       pausedUntil = performance.now() + PAUSE_MS;
       y = window.scrollY;
@@ -394,6 +408,17 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
       y = window.scrollY;
     };
 
+    const onMode = () => {
+      if (mobile.matches) {
+        cancelAnimationFrame(frame);
+        y = window.scrollY;
+        return;
+      }
+      if (!started) return;
+      last = performance.now();
+      y = window.scrollY;
+      frame = requestAnimationFrame(tick);
+    };
     window.addEventListener("wheel", pause, { passive: true });
     window.addEventListener("touchmove", pause, { passive: true });
     window.addEventListener("pointerdown", onPointerDown);
@@ -401,8 +426,10 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
     window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
+    mobile.addEventListener("change", onMode);
     return () => {
       cancelAnimationFrame(frame);
+      mobile.removeEventListener("change", onMode);
       window.removeEventListener("wheel", pause);
       window.removeEventListener("touchmove", pause);
       window.removeEventListener("pointerdown", onPointerDown);
@@ -532,6 +559,9 @@ export function HomeStack() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="home-footer">
+        <PearlFooter />
       </div>
     </div>
   );
