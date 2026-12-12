@@ -977,7 +977,7 @@ function Iterations() {
       </div>
       <div
         ref={scrollerRef}
-        className="-mx-[10px] flex snap-x snap-mandatory gap-[10px] overflow-x-auto overscroll-x-contain px-[24px] [scrollbar-width:none] md:px-[calc((100vw-(7*(100vw-130px)/12+60px))/2)] [&::-webkit-scrollbar]:hidden"
+        className="-mx-[10px] flex snap-x snap-mandatory items-start gap-[10px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-[24px] [scrollbar-width:none] md:px-[calc((100vw-(7*(100vw-130px)/12+60px))/2)] [&::-webkit-scrollbar]:hidden"
       >
         {ITERATIONS.map((slide, index) => {
           const selected = index === active;
