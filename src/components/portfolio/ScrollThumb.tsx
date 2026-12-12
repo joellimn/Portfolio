@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { scrollWithLenis } from "@/components/portfolio/SmoothScroll";
 
 const MARGIN = 2;
 const MIN_THUMB = 40;
@@ -91,10 +92,11 @@ export function ScrollThumb({ target = "parent" }: { target?: "window" | "parent
     const onPointerMove = (event: PointerEvent) => {
       if (!dragging) return;
       const { room, size, max } = metrics();
-      el.scrollTo({
-        top: dragStartTop + ((event.clientY - dragStartY) * max) / Math.max(1, room - size),
-        behavior: "instant",
-      });
+      const top =
+        dragStartTop + ((event.clientY - dragStartY) * max) / Math.max(1, room - size);
+      if (!scrollWithLenis(el, top, true)) {
+        el.scrollTo({ top, behavior: "instant" });
+      }
     };
 
     const onPointerUp = () => {

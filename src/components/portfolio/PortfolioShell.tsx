@@ -13,6 +13,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NissanCover } from "@/components/portfolio/NissanCover";
 import { WorkPage } from "@/components/portfolio/WorkPage";
 import { ScrollThumb } from "@/components/portfolio/ScrollThumb";
+import { scrollWithLenis, useSmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { markOpeningPlayed } from "@/components/portfolio/WorkIntro";
 import { RESUME } from "@/data/contact";
 import { projects } from "@/data/projects";
@@ -416,6 +417,10 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const [studyShown, setStudyShown] = useState(true);
   const [section, setSection] = useState("");
   const [sections, setSections] = useState<string[]>([]);
+  const [dialog, setDialog] = useState<HTMLDivElement | null>(null);
+  // The homepage keeps its own loop. Phones and reduced motion stay native.
+  useSmoothScroll(open && !coverFor && reduced === false ? dialog : null);
+  useSmoothScroll(!caseId && pathname !== "/" && reduced === false ? "window" : null);
 
   useEffect(() => {
     firstPaint.current = false;
@@ -582,6 +587,7 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
         {open && sheet ? (
           <motion.div
             key={sheet.id}
+            ref={setDialog}
             role="dialog"
             aria-modal="true"
             aria-label="Case study"
@@ -646,10 +652,10 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
               (item) => item.getAttribute("aria-label") === name,
             );
             if (!node) return;
-            root.scrollTo({
-              top: root.scrollTop + node.getBoundingClientRect().top - NAV_H,
-              behavior: reduced ? "auto" : "smooth",
-            });
+            const top = root.scrollTop + node.getBoundingClientRect().top - NAV_H;
+            if (!scrollWithLenis(root, top, reduced === true)) {
+              root.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+            }
           }}
         />
       ) : null}
