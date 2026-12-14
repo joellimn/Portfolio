@@ -10,6 +10,8 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AboutSnow } from "@/components/portfolio/AboutSnow";
+import { ChristmasLights } from "@/components/portfolio/ChristmasLights";
 import { NissanCover } from "@/components/portfolio/NissanCover";
 import { WorkPage } from "@/components/portfolio/WorkPage";
 import { ScrollThumb } from "@/components/portfolio/ScrollThumb";
@@ -637,6 +639,8 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
           }}
         />
       ) : null}
+      {pathname === "/about" ? <AboutSnow /> : null}
+      {pathname === "/" || pathname === "/about" ? <ChristmasLights /> : null}
       {showNav ? (
         <SiteNav
           work={pathname === "/"}

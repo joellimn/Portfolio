@@ -1146,15 +1146,27 @@ th {
   mask-image: linear-gradient(to left, #000, transparent);
 }
 
-/* Case-study and About footer. The flower and ring share one jade field and
+/* Christmas footer. Burgundy and green stripes. The pearl flower stays. */
+.site-footer {
+  background: repeating-linear-gradient(
+    120deg,
+    #702420 0 134px,
+    #497b2f 134px 268px
+  );
+}
+
+/* Case-study and About footer. The flower and ring share one field and
    one cursor light. The ring sits just outside the petals and is clipped
    with the flower on the bottom edge. */
 .site-footer-mark {
   position: absolute;
   bottom: 20px;
   left: 50%;
+  /* Height is set explicitly so the 50% shift is half the mark, not a
+     stale size from before the square is resolved. That keeps the old crop:
+     the center sits on the bottom edge and the lower half is clipped. */
   width: min(512px, 42.67vw);
-  aspect-ratio: 1;
+  height: min(512px, 42.67vw);
   transform: translate(-50%, 50%);
   pointer-events: none;
   --lx: 50%;
@@ -1277,5 +1289,67 @@ th {
   .opening-logo-holo,
   .opening-logo-sheen {
     --opening-light: 45%;
+  }
+}
+
+/* Christmas lights. Hung on the bottom edge of the nav, above the cover scroll. */
+.christmas-lights {
+  position: fixed;
+  top: 30px;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  height: 48px;
+  pointer-events: none;
+}
+
+.christmas-lights-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.christmas-bulb {
+  position: absolute;
+  width: 8px;
+  height: 11px;
+  margin-left: -4px;
+  border-radius: 45% 45% 48% 48%;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.9), transparent 34%),
+    var(--bulb);
+  box-shadow:
+    0 0 5px 1px var(--bulb),
+    0 0 14px 5px color-mix(in srgb, var(--bulb) 72%, transparent);
+  animation: christmas-glow 2.6s ease-in-out infinite;
+}
+
+.christmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 5px;
+  height: 3px;
+  border-radius: 1px;
+  background: #241c14;
+}
+
+@keyframes christmas-glow {
+  0%,
+  100% {
+    filter: brightness(0.92);
+  }
+
+  50% {
+    filter: brightness(1.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
   }
 }
