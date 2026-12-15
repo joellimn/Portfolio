@@ -21,6 +21,40 @@ export function scrollWithLenis(node: HTMLElement, top: number, immediate: boole
   return true;
 }
 
+type RunningLenis = {
+  animatedScroll: number;
+  targetScroll: number;
+  isScrolling: false | "native" | "smooth";
+  animate: { isRunning: boolean; from: number; to: number; value: number };
+  setScroll: (scroll: number) => void;
+  preventNextNativeScrollEvent: () => void;
+  scrollTo: (target: number, options: { immediate: boolean }) => void;
+};
+
+/**
+ * Put the window on `top` without throwing away a glide already in progress.
+ * A loop wrap shifts the in-flight animation by the same distance.
+ */
+export function placeWindowScroll(top: number) {
+  const lenis = byWrapper.get(window) as RunningLenis | undefined;
+  if (!lenis) {
+    window.scrollTo({ top, behavior: "instant" });
+    return;
+  }
+  const delta = top - lenis.animatedScroll;
+  if (lenis.isScrolling === "smooth" && lenis.animate.isRunning) {
+    lenis.animate.from += delta;
+    lenis.animate.to += delta;
+    lenis.animate.value += delta;
+    lenis.animatedScroll += delta;
+    lenis.targetScroll += delta;
+    lenis.setScroll(lenis.animatedScroll);
+    lenis.preventNextNativeScrollEvent();
+    return;
+  }
+  lenis.scrollTo(top, { immediate: true });
+}
+
 /**
  * The National Design Studio glide: a wheel tick sets a target, and the page
  * eases there over 1.2s. Touch and reduced motion stay native.

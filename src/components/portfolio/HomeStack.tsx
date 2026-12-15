@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
+import { placeWindowScroll } from "@/components/portfolio/SmoothScroll";
 import { PlayWhenVisibleVideo } from "@/components/case-studies/CaseStudyVideo";
 import { NissanCover } from "@/components/portfolio/NissanCover";
 import { PearlFooter } from "@/components/portfolio/PearlFooter";
@@ -214,7 +215,7 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
     history.scrollRestoration = "manual";
     const mobile = window.matchMedia(PLAIN_SCROLL);
     let previous = loopHeight();
-    if (!mobile.matches && previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
+    if (!mobile.matches && previous > 0) placeWindowScroll(previous);
 
     // Covers scale with the viewport, so a resize must rescale the scroll
     // position too or the pearl drifts off its slot.
@@ -222,10 +223,7 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
       if (mobile.matches || touching.current) return;
       if (height > 0 && previous > 0 && height !== previous) {
         programmatic.current = true;
-        window.scrollTo({
-          top: (window.scrollY * height) / previous,
-          behavior: "instant",
-        });
+        placeWindowScroll((window.scrollY * height) / previous);
         programmatic.current = false;
       }
       previous = height;
@@ -251,7 +249,7 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
     const onMode = () => {
       if (mobile.matches) return;
       previous = loopHeight();
-      if (previous > 0) window.scrollTo({ top: previous, behavior: "instant" });
+      if (previous > 0) placeWindowScroll(previous);
     };
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -277,7 +275,7 @@ function useInfiniteScroll(programmatic: RefObject<boolean>, touching: RefObject
       const next = y < height * 0.5 ? y + height : y > height * 1.5 ? y - height : y;
       if (next === y) return;
       programmatic.current = true;
-      window.scrollTo({ top: next, behavior: "instant" });
+      placeWindowScroll(next);
       programmatic.current = false;
     };
     // A touch scroll fires pointercancel as soon as the browser takes the
@@ -356,7 +354,7 @@ function useAutoScroll(programmatic: RefObject<boolean>, touching: RefObject<boo
         if (Math.abs(window.scrollY - y) > 1) y = window.scrollY;
         y += ((tile.offsetHeight + 5) / COVER_SECONDS) * (dt / 1000);
         programmatic.current = true;
-        window.scrollTo({ top: y, behavior: "instant" });
+        placeWindowScroll(y);
         // The loop wrap jumps by a full loop; follow that instead of scrolling back.
         if (Math.abs(window.scrollY - y) > 1) y = window.scrollY;
         programmatic.current = false;

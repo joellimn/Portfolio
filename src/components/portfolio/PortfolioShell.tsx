@@ -420,9 +420,10 @@ export function PortfolioShell({ children }: { children: ReactNode }) {
   const [section, setSection] = useState("");
   const [sections, setSections] = useState<string[]>([]);
   const [dialog, setDialog] = useState<HTMLDivElement | null>(null);
-  // The homepage keeps its own loop. Phones and reduced motion stay native.
+  // Phones and reduced motion stay native. The works page glides too;
+  // its loop jump shifts an in-flight glide instead of replacing it.
   useSmoothScroll(open && !coverFor && reduced === false ? dialog : null);
-  useSmoothScroll(!caseId && pathname !== "/" && reduced === false ? "window" : null);
+  useSmoothScroll(!caseId && reduced === false ? "window" : null);
 
   useEffect(() => {
     firstPaint.current = false;
